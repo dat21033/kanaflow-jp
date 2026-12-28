@@ -15,10 +15,26 @@ export interface BulkCardUpdateItem {
   updates: UpdateCardInput;
 }
 
+export interface CardWithDeck {
+  deckId: string;
+  deckTitle: string;
+  card: Card;
+}
+
+export interface DeckCardSummary {
+  deckId: string;
+  totalCount: number;
+  newCount: number;
+  learningCount: number;
+  reviewCount: number;
+  masteredCount: number;
+  dueCount: number;
+}
+
 /**
  * Hợp đồng lưu trữ thống nhất cho toàn bộ ứng dụng.
- * Giai đoạn 3 sẽ implement bằng LocalStorageService;
- * Giai đoạn 6 sẽ implement bằng FirestoreStorageService.
+ * Giai đoạn 3 implement bằng LocalStorageService;
+ * Giai đoạn 6 implement bằng FirestoreStorageService.
  */
 export interface IStorageService {
   // Deck CRUD
@@ -35,7 +51,12 @@ export interface IStorageService {
   createCards(deckId: string, inputs: ImportCardInput[]): Promise<Card[]>;
   updateCard(deckId: string, cardId: string, updates: UpdateCardInput): Promise<Card>;
   updateCards(deckId: string, items: BulkCardUpdateItem[]): Promise<Card[]>;
+  updateCardsBatch(deckId: string, items: BulkCardUpdateItem[]): Promise<Card[]>;
   deleteCard(deckId: string, cardId: string): Promise<void>;
+
+  // SRS & Tổng hợp tiến độ
+  getAllDueCards(now?: number): Promise<CardWithDeck[]>;
+  getDeckSummaries(now?: number): Promise<Record<string, DeckCardSummary>>;
 
   // User Settings
   getSettings(): Promise<UserSettings>;

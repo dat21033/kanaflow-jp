@@ -7,19 +7,19 @@ import {
   ChevronRight,
   Info,
   Keyboard,
-  Layers,
   ListChecks,
   RotateCcw,
   RotateCw,
-  Sparkles,
   Trophy,
   X,
 } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CardEditorModal } from '../components/deck/CardEditorModal';
 import { Flashcard } from '../components/study/Flashcard';
+import { GuidedStudyView } from '../components/study/GuidedStudyView';
 import { QuizView } from '../components/study/QuizView';
 import { ShortcutHelpModal } from '../components/study/ShortcutHelpModal';
+import { SRSReviewView } from '../components/study/SRSReviewView';
 import { StudyToolbar } from '../components/study/StudyToolbar';
 import { TypingView } from '../components/study/TypingView';
 import { Badge } from '../components/ui/Badge';
@@ -31,7 +31,8 @@ import {
   type KeyboardShortcut,
 } from '../hooks/useKeyboardShortcuts';
 import { useSpeech } from '../hooks/useSpeech';
-import { storageService } from '../services/storage';
+import { DEFAULT_USER_SETTINGS, storageService } from '../services/storage';
+import type { CardWithDeck } from '../services/storage.interface';
 import type {
   Card as VocabCard,
   Deck,
@@ -40,35 +41,20 @@ import type {
 } from '../types';
 import { stripFurigana } from '../utils/furigana';
 import type { SpeechRate } from '../utils/speech';
+import { isCardDue } from '../utils/srs';
 
-const MODE_META: Record<
-  StudyMode,
-  { label: string; upcomingStage?: string; description?: string }
-> = {
-  flashcard: {
-    label: 'Flashcard',
-  },
-  quiz: {
-    label: 'Trắc nghiệm',
-  },
-  typing: {
-    label: 'Gõ từ',
-  },
-  guided: {
-    label: 'Học theo lộ trình',
-    upcomingStage: 'Giai đoạn 5',
-    description:
-      'Lộ trình 3 chặng (Flashcard → Trắc nghiệm → Gõ từ) theo cụm 5–7 từ sẽ được mở khóa ở Giai đoạn 5.',
-  },
-  srs: {
-    label: 'Ôn tập SRS',
-    upcomingStage: 'Giai đoạn 5',
-    description:
-      'Thuật toán nhắc ôn thông minh SM-2 theo lịch đến hạn và chuỗi ngày học sẽ được mở khóa ở Giai đoạn 5.',
-  },
+const MODE_LABELS: Record<StudyMode, string> = {
+  guided: 'Học theo lộ trình',
+  srs: 'Ôn tập SRS',
+  flashcard: 'Flashcard',
+  quiz: 'Trắc nghiệm',
+  typing: 'Gõ từ',
 };
 
-function parseStudyMode(rawMode: string | null): StudyMode {
+function parseStudyMode(rawMode: string | null, isAllDecks: boolean): StudyMode {
+  if (isAllDecks) {
+    return 'srs';
+  }
   if (
     rawMode === 'guided' ||
     rawMode === 'srs' ||
@@ -81,20 +67,29 @@ function parseStudyMode(rawMode: string | null): StudyMode {
   return 'flashcard';
 }
 
+interface EditingCardTarget {
+  card: VocabCard;
+  deckId: string;
+}
+
 export function StudyPage() {
   const { deckId } = useParams<{ deckId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const mode = parseStudyMode(searchParams.get('mode'));
+  const isAllDecksSrs = deckId === 'all';
+  const mode = parseStudyMode(searchParams.get('mode'), isAllDecksSrs);
   const isFlashcardMode = mode === 'flashcard';
   const isQuizMode = mode === 'quiz';
   const isTypingMode = mode === 'typing';
-  const isActiveStudyMode = isFlashcardMode || isQuizMode || isTypingMode;
+  const isSrsMode = mode === 'srs';
+  const isGuidedMode = mode === 'guided';
 
   const [deck, setDeck] = useState<Deck | null>(null);
   const [cards, setCards] = useState<VocabCard[]>([]);
+  const [srsItems, setSrsItems] = useState<CardWithDeck[]>([]);
+  const [srsSessionKey, setSrsSessionKey] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // State riêng cho Flashcard
@@ -102,21 +97,32 @@ export function StudyPage() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
-  // Tiến độ & thẻ hiện tại do QuizView / TypingView báo lên
+  // Tiến độ & thẻ hiện tại do các view con báo lên
   const [subProgress, setSubProgress] = useState<{
     current: number;
     total: number;
   }>({ current: 0, total: 0 });
   const [subActiveCard, setSubActiveCard] = useState<VocabCard | null>(null);
+  const [subActiveDeckId, setSubActiveDeckId] = useState<string | null>(null);
 
-  // Cài đặt hiển thị phiên học
-  const [showFurigana, setShowFurigana] = useState(true);
-  const [showRomaji, setShowRomaji] = useState(false);
-  const [autoPlayAudio, setAutoPlayAudio] = useState(true);
-  const [audioRate, setAudioRate] = useState<SpeechRate>(1.0);
+  // Cài đặt hiển thị & nhịp độ học
+  const [showFurigana, setShowFurigana] = useState(
+    DEFAULT_USER_SETTINGS.showFurigana,
+  );
+  const [showRomaji, setShowRomaji] = useState(DEFAULT_USER_SETTINGS.showRomaji);
+  const [autoPlayAudio, setAutoPlayAudio] = useState(
+    DEFAULT_USER_SETTINGS.autoPlayAudio,
+  );
+  const [audioRate, setAudioRate] = useState<SpeechRate>(
+    DEFAULT_USER_SETTINGS.audioRate,
+  );
+  const [batchSize, setBatchSize] = useState(DEFAULT_USER_SETTINGS.batchSize);
+  const [dailyGoal, setDailyGoal] = useState(DEFAULT_USER_SETTINGS.dailyGoal);
 
   // Modals
-  const [editingCard, setEditingCard] = useState<VocabCard | null>(null);
+  const [editingTarget, setEditingTarget] = useState<EditingCardTarget | null>(
+    null,
+  );
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false);
 
   const { isSupported, activeKey, notice, speak, cancel } = useSpeech();
@@ -127,7 +133,7 @@ export function StudyPage() {
   const audioRateRef = useRef<SpeechRate>(audioRate);
   audioRateRef.current = audioRate;
 
-  // Tải bộ từ, danh sách thẻ và cài đặt từ storageService
+  // Tải bộ từ / danh sách thẻ đến hạn và cài đặt từ storageService
   useEffect(() => {
     let cancelled = false;
     setIsLoaded(false);
@@ -135,41 +141,70 @@ export function StudyPage() {
     setIsFlipped(false);
     setIsCompleted(false);
     setSubActiveCard(null);
+    setSubActiveDeckId(null);
     setSubProgress({ current: 0, total: 0 });
 
     async function loadStudyData() {
-      const [loadedSettings, loadedDeck] = await Promise.all([
-        storageService.getSettings(),
-        deckId ? storageService.getDeckById(deckId) : Promise.resolve(null),
-      ]);
-
+      const loadedSettings = await storageService.getSettings();
       if (cancelled) return;
 
       setShowFurigana(loadedSettings.showFurigana);
       setShowRomaji(loadedSettings.showRomaji);
       setAutoPlayAudio(loadedSettings.autoPlayAudio);
       setAudioRate(loadedSettings.audioRate);
+      setBatchSize(loadedSettings.batchSize);
+      setDailyGoal(loadedSettings.dailyGoal);
+
+      if (isAllDecksSrs) {
+        const dueItems = await storageService.getAllDueCards();
+        if (cancelled) return;
+        setDeck(null);
+        setCards([]);
+        setSrsItems(dueItems);
+        setSrsSessionKey((prev) => prev + 1);
+        setIsLoaded(true);
+        return;
+      }
+
+      const loadedDeck = deckId
+        ? await storageService.getDeckById(deckId)
+        : null;
+      if (cancelled) return;
+
       setDeck(loadedDeck);
 
       if (loadedDeck) {
         const loadedCards = await storageService.getCardsByDeck(loadedDeck.id);
-        if (!cancelled) {
-          setCards(loadedCards);
-        }
+        if (cancelled) return;
+        setCards(loadedCards);
+
+        const now = Date.now();
+        const dueItems: CardWithDeck[] = loadedCards
+          .filter((card) => isCardDue(card, now))
+          .sort(
+            (a, b) => (a.srs.nextReviewAt ?? 0) - (b.srs.nextReviewAt ?? 0),
+          )
+          .map((card) => ({
+            deckId: loadedDeck.id,
+            deckTitle: loadedDeck.title,
+            card,
+          }));
+
+        setSrsItems(dueItems);
+        setSrsSessionKey((prev) => prev + 1);
       } else {
         setCards([]);
+        setSrsItems([]);
       }
 
-      if (!cancelled) {
-        setIsLoaded(true);
-      }
+      setIsLoaded(true);
     }
 
     void loadStudyData();
     return () => {
       cancelled = true;
     };
-  }, [deckId]);
+  }, [deckId, isAllDecksSrs]);
 
   const totalCards = cards.length;
   const flashcardCurrent = cards[currentIndex] ?? null;
@@ -256,12 +291,21 @@ export function StudyPage() {
 
   const handleClose = useCallback(() => {
     cancel();
+    if (isAllDecksSrs) {
+      navigate('/');
+      return;
+    }
     if (deck) {
       navigate(`/decks/${deck.id}`);
     } else {
       navigate('/');
     }
-  }, [cancel, deck, navigate]);
+  }, [cancel, deck, isAllDecksSrs, navigate]);
+
+  const handleGoHome = useCallback(() => {
+    cancel();
+    navigate('/');
+  }, [cancel, navigate]);
 
   const handleToggleFurigana = useCallback(() => {
     setShowFurigana((prev) => {
@@ -316,14 +360,35 @@ export function StudyPage() {
     setCurrentIndex(0);
   };
 
-  const handleSwitchMode = (nextMode: StudyMode) => {
-    cancel();
-    setIsCompleted(false);
-    setIsFlipped(false);
-    setCurrentIndex(0);
-    setSubActiveCard(null);
-    setSearchParams({ mode: nextMode }, { replace: true });
-  };
+  const handleSwitchMode = useCallback(
+    (nextMode: StudyMode) => {
+      cancel();
+      setIsCompleted(false);
+      setIsFlipped(false);
+      setCurrentIndex(0);
+      setSubActiveCard(null);
+      setSubActiveDeckId(null);
+
+      if (nextMode === 'srs' && deck) {
+        const now = Date.now();
+        const dueItems: CardWithDeck[] = cards
+          .filter((card) => isCardDue(card, now))
+          .sort(
+            (a, b) => (a.srs.nextReviewAt ?? 0) - (b.srs.nextReviewAt ?? 0),
+          )
+          .map((card) => ({
+            deckId: deck.id,
+            deckTitle: deck.title,
+            card,
+          }));
+        setSrsItems(dueItems);
+        setSrsSessionKey((prev) => prev + 1);
+      }
+
+      setSearchParams({ mode: nextMode }, { replace: true });
+    },
+    [cancel, cards, deck, setSearchParams],
+  );
 
   const handleSubProgressChange = useCallback(
     (current: number, total: number) => {
@@ -336,43 +401,97 @@ export function StudyPage() {
     [],
   );
 
-  const handleEditCard = useCallback(
-    (card: VocabCard) => {
-      cancel();
-      setEditingCard(card);
+  const handleSubActiveCardChange = useCallback(
+    (card: VocabCard | null, targetDeckId?: string | null) => {
+      setSubActiveCard(card);
+      setSubActiveDeckId(targetDeckId ?? deck?.id ?? null);
     },
-    [cancel],
+    [deck?.id],
   );
 
+  const handleEditCard = useCallback(
+    (card: VocabCard, targetDeckId?: string) => {
+      const resolvedDeckId = targetDeckId ?? deck?.id;
+      if (!resolvedDeckId) return;
+      cancel();
+      setEditingTarget({ card, deckId: resolvedDeckId });
+    },
+    [cancel, deck?.id],
+  );
+
+  const handleCardGraded = useCallback(
+    (targetDeckId: string, updatedCard: VocabCard) => {
+      if (deck && deck.id === targetDeckId) {
+        setCards((prev) =>
+          prev.map((item) => (item.id === updatedCard.id ? updatedCard : item)),
+        );
+      }
+      setSrsItems((prev) =>
+        prev.map((item) =>
+          item.deckId === targetDeckId && item.card.id === updatedCard.id
+            ? { ...item, card: updatedCard }
+            : item,
+        ),
+      );
+    },
+    [deck],
+  );
+
+  const handleBatchGraduated = useCallback((updatedCards: VocabCard[]) => {
+    const updatedMap = new Map(updatedCards.map((c) => [c.id, c]));
+    setCards((prev) => prev.map((item) => updatedMap.get(item.id) ?? item));
+  }, []);
+
   const handleSaveEditedCard = async (input: ImportCardInput) => {
-    if (!deck || !editingCard) return;
+    if (!editingTarget) return;
     const updatedCard = await storageService.updateCard(
-      deck.id,
-      editingCard.id,
+      editingTarget.deckId,
+      editingTarget.card.id,
       input,
     );
-    // Cập nhật đồng bộ mảng cards mà không làm mất tiến độ/điểm số ở cả 3 chế độ
-    setCards((prev) =>
-      prev.map((item) => (item.id === updatedCard.id ? updatedCard : item)),
+
+    if (deck && deck.id === editingTarget.deckId) {
+      setCards((prev) =>
+        prev.map((item) => (item.id === updatedCard.id ? updatedCard : item)),
+      );
+    }
+
+    setSrsItems((prev) =>
+      prev.map((item) =>
+        item.deckId === editingTarget.deckId && item.card.id === updatedCard.id
+          ? { ...item, card: updatedCard }
+          : item,
+      ),
     );
+
     showToast('Đã cập nhật thẻ ngay trong phiên học.', 'success');
   };
 
   const handleDeleteEditedCard = async (cardToDelete: VocabCard) => {
-    if (!deck) return;
+    if (!editingTarget) return;
+    const targetDeckId = editingTarget.deckId;
     cancel();
-    await storageService.deleteCard(deck.id, cardToDelete.id);
+    await storageService.deleteCard(targetDeckId, cardToDelete.id);
 
-    const remaining = cards.filter((item) => item.id !== cardToDelete.id);
-    setCards(remaining);
-    setIsFlipped(false);
+    if (deck && deck.id === targetDeckId) {
+      const remaining = cards.filter((item) => item.id !== cardToDelete.id);
+      setCards(remaining);
+      setIsFlipped(false);
 
-    if (remaining.length === 0) {
-      setCurrentIndex(0);
-      setIsCompleted(false);
-    } else if (currentIndex >= remaining.length) {
-      setCurrentIndex(remaining.length - 1);
+      if (remaining.length === 0) {
+        setCurrentIndex(0);
+        setIsCompleted(false);
+      } else if (currentIndex >= remaining.length) {
+        setCurrentIndex(remaining.length - 1);
+      }
     }
+
+    setSrsItems((prev) =>
+      prev.filter(
+        (item) =>
+          !(item.deckId === targetDeckId && item.card.id === cardToDelete.id),
+      ),
+    );
 
     showToast(
       `Đã xóa thẻ "${cardToDelete.kanji || cardToDelete.kana}" khỏi bộ từ.`,
@@ -380,16 +499,23 @@ export function StudyPage() {
     );
   };
 
-  const hasCards = totalCards > 0;
-  const isAnyModalOpen = Boolean(editingCard) || shortcutHelpOpen;
-  const shortcutsEnabled =
-    isLoaded && Boolean(deck) && hasCards && isActiveStudyMode && !isAnyModalOpen;
+  const hasCards = isAllDecksSrs ? srsItems.length > 0 : totalCards > 0;
+  const hasNewCardsInDeck = useMemo(
+    () => cards.some((card) => card.srs.status === 'new'),
+    [cards],
+  );
+  const canRunStudy = isLoaded && (isAllDecksSrs || (Boolean(deck) && totalCards > 0));
+  const isAnyModalOpen = Boolean(editingTarget) || shortcutHelpOpen;
+  const shortcutsEnabled = canRunStudy && !isAnyModalOpen;
 
   const activeCard: VocabCard | null = isFlashcardMode
     ? isCompleted
       ? null
       : flashcardCurrent
     : subActiveCard;
+  const activeCardDeckId: string | null = isFlashcardMode
+    ? deck?.id ?? null
+    : subActiveDeckId ?? deck?.id ?? null;
 
   // Phím tắt toàn phiên học (tự tắt khi focus input hoặc đang mở modal)
   const studyShortcuts = useMemo<KeyboardShortcut[]>(() => {
@@ -414,36 +540,31 @@ export function StudyPage() {
       },
       {
         key: 'f',
-        enabled: shortcutsEnabled,
+        enabled: shortcutsEnabled && Boolean(activeCard),
         handler: handleToggleFurigana,
       },
       {
         key: 'o',
-        enabled: shortcutsEnabled,
+        enabled: shortcutsEnabled && Boolean(activeCard),
         handler: handleToggleRomaji,
       },
       {
         key: 'e',
-        enabled: shortcutsEnabled && Boolean(activeCard),
+        enabled: shortcutsEnabled && Boolean(activeCard) && Boolean(activeCardDeckId),
         handler: () => {
-          if (activeCard) {
-            handleEditCard(activeCard);
+          if (activeCard && activeCardDeckId) {
+            handleEditCard(activeCard, activeCardDeckId);
           }
         },
       },
       {
         key: '?',
-        enabled:
-          isLoaded &&
-          Boolean(deck) &&
-          hasCards &&
-          isActiveStudyMode &&
-          !editingCard,
+        enabled: canRunStudy && !editingTarget,
         handler: () => setShortcutHelpOpen((prev) => !prev),
       },
     ];
 
-    if (isFlashcardMode && !isCompleted) {
+    if (isFlashcardMode && !isCompleted && hasCards) {
       common.push(
         {
           key: ' ',
@@ -466,9 +587,10 @@ export function StudyPage() {
     return common;
   }, [
     activeCard,
+    activeCardDeckId,
+    canRunStudy,
     currentIndex,
-    deck,
-    editingCard,
+    editingTarget,
     handleEditCard,
     handleFlip,
     handleNext,
@@ -477,33 +599,34 @@ export function StudyPage() {
     handleToggleFurigana,
     handleToggleRomaji,
     hasCards,
-    isActiveStudyMode,
     isCompleted,
     isFlashcardMode,
-    isLoaded,
     isSupported,
     shortcutsEnabled,
   ]);
 
   useKeyboardShortcuts(studyShortcuts, {
-    enabled: isLoaded && Boolean(deck) && hasCards && isActiveStudyMode,
+    enabled: canRunStudy,
   });
 
   // Tính tiến độ hiển thị cho thanh trên cùng
   const progressTotal = isFlashcardMode
     ? totalCards
-    : subProgress.total || totalCards;
-  const progressCurrent = !hasCards
-    ? 0
-    : isFlashcardMode
-      ? isCompleted
+    : subProgress.total;
+  const progressCurrent = isFlashcardMode
+    ? !hasCards
+      ? 0
+      : isCompleted
         ? totalCards
         : currentIndex + 1
-      : subProgress.current;
+    : subProgress.current;
   const progressPercent =
-    isActiveStudyMode && progressTotal > 0
-      ? Math.round((progressCurrent / progressTotal) * 100)
-      : 0;
+    progressTotal > 0 ? Math.round((progressCurrent / progressTotal) * 100) : 0;
+
+  const showToolbar =
+    canRunStudy &&
+    Boolean(activeCard) &&
+    !(isFlashcardMode && isCompleted);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
@@ -513,7 +636,11 @@ export function StudyPage() {
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Đóng phiên học và quay về bộ từ"
+            aria-label={
+              isAllDecksSrs
+                ? 'Đóng phiên ôn tập và quay về Trang chủ'
+                : 'Đóng phiên học và quay về bộ từ'
+            }
             className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -537,18 +664,18 @@ export function StudyPage() {
             </div>
           </div>
 
-          {isActiveStudyMode && hasCards && progressTotal > 0 && (
+          {canRunStudy && progressTotal > 0 && (
             <span className="shrink-0 text-xs font-extrabold tabular-nums text-slate-600 sm:text-sm dark:text-slate-300">
               {progressCurrent} / {progressTotal}
             </span>
           )}
 
           <Badge variant="primary" className="shrink-0">
-            {MODE_META[mode].label}
+            {isAllDecksSrs ? 'Ôn SRS tổng hợp' : MODE_LABELS[mode]}
           </Badge>
 
           {/* Nút tra cứu phím tắt — chỉ hiện trên Desktop */}
-          {isActiveStudyMode && hasCards && (
+          {canRunStudy && (
             <button
               type="button"
               onClick={() => setShortcutHelpOpen(true)}
@@ -565,32 +692,28 @@ export function StudyPage() {
         </div>
 
         {/* Thanh công tắc hiển thị nhanh ngay dưới thanh tiến độ */}
-        {isLoaded &&
-          deck &&
-          hasCards &&
-          isActiveStudyMode &&
-          !(isFlashcardMode && isCompleted) && (
-            <div className="border-t border-[#E2E8F0]/80 bg-slate-50/80 px-4 py-2.5 dark:border-[#334155]/80 dark:bg-[#0F172A]/80">
-              <div className="mx-auto max-w-3xl">
-                <StudyToolbar
-                  showFurigana={showFurigana}
-                  showRomaji={showRomaji}
-                  autoPlayAudio={autoPlayAudio}
-                  onToggleFurigana={handleToggleFurigana}
-                  onToggleRomaji={handleToggleRomaji}
-                  onToggleAutoPlay={handleToggleAutoPlay}
-                  speechSupported={isSupported}
-                />
-              </div>
+        {showToolbar && (
+          <div className="border-t border-[#E2E8F0]/80 bg-slate-50/80 px-4 py-2.5 dark:border-[#334155]/80 dark:bg-[#0F172A]/80">
+            <div className="mx-auto max-w-3xl">
+              <StudyToolbar
+                showFurigana={showFurigana}
+                showRomaji={showRomaji}
+                autoPlayAudio={autoPlayAudio}
+                onToggleFurigana={handleToggleFurigana}
+                onToggleRomaji={handleToggleRomaji}
+                onToggleAutoPlay={handleToggleAutoPlay}
+                speechSupported={isSupported}
+              />
             </div>
-          )}
+          </div>
+        )}
       </header>
 
       {/* Nội dung chính */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-8">
         {!isLoaded ? (
           <Card className="h-80 w-full animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
-        ) : !deck ? (
+        ) : !isAllDecksSrs && !deck ? (
           <Card padding="lg" className="w-full space-y-5 text-center shadow-md">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <BookOpen className="h-7 w-7" aria-hidden="true" />
@@ -610,14 +733,14 @@ export function StudyPage() {
               </Button>
             </div>
           </Card>
-        ) : !hasCards ? (
+        ) : !isAllDecksSrs && totalCards === 0 ? (
           <Card padding="lg" className="w-full space-y-5 text-center shadow-md">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
               <BookOpen className="h-7 w-7" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
               <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Bộ từ &ldquo;{deck.title}&rdquo; chưa có thẻ nào
+                Bộ từ &ldquo;{deck?.title}&rdquo; chưa có thẻ nào
               </h1>
               <p className="mx-auto max-w-md text-sm text-slate-500 dark:text-slate-400">
                 Hãy quay về chi tiết bộ từ để thêm từ lẻ hoặc nhập danh sách từ
@@ -631,67 +754,87 @@ export function StudyPage() {
               </Button>
             </div>
           </Card>
-        ) : !isActiveStudyMode ? (
-          /* Thông báo gọn cho chế độ SRS & Lộ trình mở ở Giai đoạn 5 */
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="w-full"
-          >
-            <Card padding="lg" className="space-y-5 text-center shadow-md">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
-                <Sparkles className="h-7 w-7" aria-hidden="true" />
+        ) : isSrsMode ? (
+          <div className="w-full space-y-4">
+            {notice && (
+              <div
+                role="status"
+                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+              >
+                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{notice}</span>
               </div>
+            )}
 
-              <div className="space-y-2">
-                <Badge variant="warning">
-                  Mở khóa ở {MODE_META[mode].upcomingStage}
-                </Badge>
-                <h1 className="text-xl font-extrabold text-[#0F172A] sm:text-2xl dark:text-[#F8FAFC]">
-                  Chế độ {MODE_META[mode].label} sắp ra mắt
-                </h1>
-                <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {MODE_META[mode].description}
-                </p>
+            <SRSReviewView
+              key={`srs-${deckId ?? 'all'}-${srsSessionKey}`}
+              items={srsItems}
+              isAllDecksMode={isAllDecksSrs}
+              deckTitle={deck?.title ?? 'Ôn tập tổng hợp'}
+              hasNewCardsInDeck={hasNewCardsInDeck}
+              dailyGoal={dailyGoal}
+              showFurigana={showFurigana}
+              showRomaji={showRomaji}
+              autoPlayAudio={autoPlayAudio}
+              audioRate={audioRate}
+              isSpeechSupported={isSupported}
+              speechTooltip={notice ?? undefined}
+              activeAudioKey={activeKey}
+              shortcutsEnabled={shortcutsEnabled}
+              onSpeakWord={handleSpeakCardWord}
+              onSpeakExample={handleSpeakCardExample}
+              onCancelSpeech={cancel}
+              onEditCard={handleEditCard}
+              onCardGraded={handleCardGraded}
+              onSwitchToGuided={
+                !isAllDecksSrs ? () => handleSwitchMode('guided') : undefined
+              }
+              onBack={handleClose}
+              onGoHome={handleGoHome}
+              onProgressChange={handleSubProgressChange}
+              onCurrentCardChange={handleSubActiveCardChange}
+            />
+          </div>
+        ) : isGuidedMode && deck ? (
+          <div className="w-full space-y-4">
+            {notice && (
+              <div
+                role="status"
+                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+              >
+                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{notice}</span>
               </div>
+            )}
 
-              <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-3">
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => handleSwitchMode('flashcard')}
-                >
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                  <span>Flashcard</span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={() => handleSwitchMode('quiz')}
-                >
-                  <ListChecks className="h-4 w-4" aria-hidden="true" />
-                  <span>Trắc nghiệm</span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={() => handleSwitchMode('typing')}
-                >
-                  <Keyboard className="h-4 w-4" aria-hidden="true" />
-                  <span>Gõ từ</span>
-                </Button>
-              </div>
-
-              <div>
-                <Button variant="ghost" size="sm" onClick={handleClose}>
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Quay về bộ từ</span>
-                </Button>
-              </div>
-            </Card>
-          </motion.div>
-        ) : isQuizMode ? (
+            <GuidedStudyView
+              deckId={deck.id}
+              deckTitle={deck.title}
+              cards={cards}
+              batchSize={batchSize}
+              dailyGoal={dailyGoal}
+              showFurigana={showFurigana}
+              showRomaji={showRomaji}
+              autoPlayAudio={autoPlayAudio}
+              audioRate={audioRate}
+              isSpeechSupported={isSupported}
+              speechTooltip={notice ?? undefined}
+              activeAudioKey={activeKey}
+              shortcutsEnabled={shortcutsEnabled}
+              onSpeakWord={handleSpeakCardWord}
+              onSpeakExample={handleSpeakCardExample}
+              onCancelSpeech={cancel}
+              onEditCard={(card) => handleEditCard(card, deck.id)}
+              onBatchGraduated={handleBatchGraduated}
+              onSwitchToSRS={() => handleSwitchMode('srs')}
+              onBackToDeck={handleClose}
+              onProgressChange={handleSubProgressChange}
+              onCurrentCardChange={(card) =>
+                handleSubActiveCardChange(card, deck.id)
+              }
+            />
+          </div>
+        ) : isQuizMode && deck ? (
           <div className="w-full space-y-4">
             {notice && (
               <div
@@ -718,13 +861,15 @@ export function StudyPage() {
               onSpeakWord={handleSpeakCardWord}
               onSpeakExample={handleSpeakCardExample}
               onCancelSpeech={cancel}
-              onEditCard={handleEditCard}
+              onEditCard={(card) => handleEditCard(card, deck.id)}
               onBackToDeck={handleClose}
               onProgressChange={handleSubProgressChange}
-              onCurrentCardChange={setSubActiveCard}
+              onCurrentCardChange={(card) =>
+                handleSubActiveCardChange(card, deck.id)
+              }
             />
           </div>
-        ) : isTypingMode ? (
+        ) : isTypingMode && deck ? (
           <div className="w-full space-y-4">
             {notice && (
               <div
@@ -751,13 +896,15 @@ export function StudyPage() {
               onSpeakWord={handleSpeakCardWord}
               onSpeakExample={handleSpeakCardExample}
               onCancelSpeech={cancel}
-              onEditCard={handleEditCard}
+              onEditCard={(card) => handleEditCard(card, deck.id)}
               onBackToDeck={handleClose}
               onProgressChange={handleSubProgressChange}
-              onCurrentCardChange={setSubActiveCard}
+              onCurrentCardChange={(card) =>
+                handleSubActiveCardChange(card, deck.id)
+              }
             />
           </div>
-        ) : isCompleted ? (
+        ) : isCompleted && deck ? (
           /* Màn hình chúc mừng hoàn thành bộ từ (Flashcard) */
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -818,7 +965,8 @@ export function StudyPage() {
           </motion.div>
         ) : (
           /* Phiên học Flashcard 3D */
-          flashcardCurrent && (
+          flashcardCurrent &&
+          deck && (
             <div className="w-full space-y-4">
               {notice && (
                 <div
@@ -854,7 +1002,7 @@ export function StudyPage() {
                     onSpeakExample={(rate) =>
                       handleSpeakCardExample(flashcardCurrent, rate)
                     }
-                    onEdit={() => handleEditCard(flashcardCurrent)}
+                    onEdit={() => handleEditCard(flashcardCurrent, deck.id)}
                   />
                 </motion.div>
               </AnimatePresence>
@@ -864,7 +1012,7 @@ export function StudyPage() {
       </main>
 
       {/* Thanh điều khiển tối ưu ngón cái dưới đáy cho Flashcard */}
-      {isLoaded && deck && hasCards && isFlashcardMode && !isCompleted && (
+      {isLoaded && deck && totalCards > 0 && isFlashcardMode && !isCompleted && (
         <footer className="sticky bottom-0 z-20 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#334155] dark:bg-[#1E293B]/95">
           <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] gap-2 px-3 py-3.5 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-4">
             <Button
@@ -905,9 +1053,9 @@ export function StudyPage() {
 
       {/* Popup Sửa nhanh / Xóa thẻ ngay khi đang học */}
       <CardEditorModal
-        isOpen={Boolean(editingCard)}
-        onClose={() => setEditingCard(null)}
-        initialCard={editingCard}
+        isOpen={Boolean(editingTarget)}
+        onClose={() => setEditingTarget(null)}
+        initialCard={editingTarget?.card ?? null}
         onSave={handleSaveEditedCard}
         onDelete={handleDeleteEditedCard}
       />

@@ -8,9 +8,12 @@ import type {
   UserSettings,
   UserStats,
 } from '../types';
+import { DAY_MS, HOUR_MS, isCardDue } from '../utils/srs';
 import type {
   BulkCardUpdateItem,
+  CardWithDeck,
   CreateDeckInput,
+  DeckCardSummary,
   IStorageService,
   UpdateCardInput,
   UpdateDeckInput,
@@ -319,10 +322,31 @@ export class LocalStorageService implements IStorageService {
       existingRaw.some((item) => normalizeDeck(item) !== null);
 
     if (!hasExistingDecks) {
-      const seededCards: Card[] = SAMPLE_CARDS.map((card) => ({
-        ...card,
-        srs: { ...card.srs },
-      }));
+      const now = Date.now();
+      const dueSampleIds = new Set([
+        'sample-card-2',
+        'sample-card-6',
+        'sample-card-8',
+        'sample-card-10',
+      ]);
+
+      const seededCards: Card[] = SAMPLE_CARDS.map((card, index) => {
+        const nextSrs: SRSState = { ...card.srs };
+        if (nextSrs.status !== 'new' && nextSrs.nextReviewAt === null) {
+          if (dueSampleIds.has(card.id)) {
+            nextSrs.nextReviewAt = now - (index + 1) * HOUR_MS;
+            nextSrs.lastReviewedAt = now - Math.max(1, nextSrs.interval) * DAY_MS;
+          } else {
+            nextSrs.nextReviewAt = now + Math.max(1, nextSrs.interval) * DAY_MS;
+            nextSrs.lastReviewedAt = now - DAY_MS;
+          }
+        }
+
+        return {
+          ...card,
+          srs: nextSrs,
+        };
+      });
 
       const masteredCount = seededCards.filter(
         (card) => card.srs.status === 'mastered',
@@ -588,10 +612,96 @@ export class LocalStorageService implements IStorageService {
     return updatedCards;
   }
 
+  async updateCardsBatch(
+    deckId: string,
+    items: BulkCardUpdateItem[],
+  ): Promise<Card[]> {
+    return this.updateCards(deckId, items);
+  }
+
   async deleteCard(deckId: string, cardId: string): Promise<void> {
     const cards = this.readCardsSync(deckId);
     const nextCards = cards.filter((card) => card.id !== cardId);
     this.writeCardsAndSyncDeck(deckId, nextCards);
+  }
+
+  async getAllDueCards(now = Date.now()): Promise<CardWithDeck[]> {
+    const decks = this.readDecksSync();
+    const dueItems: CardWithDeck[] = [];
+
+    for (const deck of decks) {
+      const cards = this.readCardsSync(deck.id);
+      for (const card of cards) {
+        if (isCardDue(card, now)) {
+          dueItems.push({
+            deckId: deck.id,
+            deckTitle: deck.title,
+            card,
+          });
+        }
+      }
+    }
+
+    return dueItems.sort((a, b) => {
+      const timeA = a.card.srs.nextReviewAt ?? 0;
+      const timeB = b.card.srs.nextReviewAt ?? 0;
+      return timeA - timeB;
+    });
+  }
+
+  async getDeckSummaries(
+    now = Date.now(),
+  ): Promise<Record<string, DeckCardSummary>> {
+    const decks = this.readDecksSync();
+    const summaries: Record<string, DeckCardSummary> = {};
+    let decksChanged = false;
+
+    const syncedDecks = decks.map((deck) => {
+      const cards = this.readCardsSync(deck.id);
+      let newCount = 0;
+      let learningCount = 0;
+      let reviewCount = 0;
+      let masteredCount = 0;
+      let dueCount = 0;
+
+      for (const card of cards) {
+        if (card.srs.status === 'new') newCount += 1;
+        else if (card.srs.status === 'learning') learningCount += 1;
+        else if (card.srs.status === 'review') reviewCount += 1;
+        else if (card.srs.status === 'mastered') masteredCount += 1;
+
+        if (isCardDue(card, now)) {
+          dueCount += 1;
+        }
+      }
+
+      summaries[deck.id] = {
+        deckId: deck.id,
+        totalCount: cards.length,
+        newCount,
+        learningCount,
+        reviewCount,
+        masteredCount,
+        dueCount,
+      };
+
+      if (deck.cardCount !== cards.length || deck.masteredCount !== masteredCount) {
+        decksChanged = true;
+        return {
+          ...deck,
+          cardCount: cards.length,
+          masteredCount,
+        };
+      }
+
+      return deck;
+    });
+
+    if (decksChanged) {
+      this.writeDecksSync(syncedDecks);
+    }
+
+    return summaries;
   }
 
   // User Settings

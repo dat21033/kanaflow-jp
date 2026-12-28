@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BookMarked,
   BookOpen,
+  CalendarClock,
   CheckCircle2,
   Clock,
   Download,
@@ -39,12 +40,14 @@ import type {
   ImportCardInput,
   StudyMode,
 } from '../types';
+import { cn } from '../utils/cn';
 import { stripFurigana } from '../utils/furigana';
+import { formatNextReviewLabel, isCardDue } from '../utils/srs';
 
 const STATUS_META: Record<CardStatus, { label: string; variant: BadgeVariant }> = {
-  new: { label: 'Từ mới', variant: 'primary' },
+  new: { label: 'Mới', variant: 'primary' },
   learning: { label: 'Đang học', variant: 'warning' },
-  review: { label: 'Cần ôn', variant: 'warning' },
+  review: { label: 'Đang ôn', variant: 'default' },
   mastered: { label: 'Đã thuộc', variant: 'success' },
 };
 
@@ -137,6 +140,34 @@ export function DeckDetailPage() {
     setIsLoading(true);
     void loadDeckData();
   }, [loadDeckData]);
+
+  const srsStats = useMemo(() => {
+    const now = Date.now();
+    let newCount = 0;
+    let learningCount = 0;
+    let reviewCount = 0;
+    let masteredCount = 0;
+    let dueCount = 0;
+
+    for (const card of cards) {
+      if (card.srs.status === 'new') newCount += 1;
+      else if (card.srs.status === 'learning') learningCount += 1;
+      else if (card.srs.status === 'review') reviewCount += 1;
+      else if (card.srs.status === 'mastered') masteredCount += 1;
+
+      if (isCardDue(card, now)) {
+        dueCount += 1;
+      }
+    }
+
+    return {
+      newCount,
+      learningCount,
+      reviewCount,
+      masteredCount,
+      dueCount,
+    };
+  }, [cards]);
 
   const filteredCards = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -273,7 +304,7 @@ export function DeckDetailPage() {
         </button>
       </div>
 
-      {/* Header bộ từ & Nút hành động */}
+      {/* Header bộ từ, Phân bổ SRS & Nút hành động */}
       <Card className="space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1.5">
@@ -284,8 +315,14 @@ export function DeckDetailPage() {
               </Badge>
               <Badge variant="success">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {deck.masteredCount} đã thuộc
+                {srsStats.masteredCount} đã thuộc
               </Badge>
+              {srsStats.dueCount > 0 && (
+                <Badge variant="warning">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {srsStats.dueCount} đến hạn hôm nay
+                </Badge>
+              )}
             </div>
             <h1 className="pt-1 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
               {deck.title}
@@ -338,7 +375,54 @@ export function DeckDetailPage() {
           </div>
         </div>
 
-        {/* Cụm 5 nút chế độ học */}
+        {/* Thanh tóm tắt phân bổ trạng thái thẻ */}
+        <div
+          aria-label="Phân bổ trạng thái học của bộ từ"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-5"
+        >
+          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Mới
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#4F46E5] dark:text-indigo-300">
+              {srsStats.newCount}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Đang học
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F59E0B]">
+              {srsStats.learningCount}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Đang ôn
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-700 dark:text-slate-200">
+              {srsStats.reviewCount}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
+            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Đã thuộc
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#22C55E]">
+              {srsStats.masteredCount}
+            </p>
+          </div>
+          <div className="col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2.5 sm:col-span-1 dark:border-amber-500/30 dark:bg-amber-500/10">
+            <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+              Đến hạn hôm nay
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-amber-700 dark:text-amber-300">
+              {srsStats.dueCount}
+            </p>
+          </div>
+        </div>
+
+        {/* Cụm 5 nút chế độ học với số liệu sống */}
         <div className="space-y-3 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
           <button
             type="button"
@@ -358,30 +442,60 @@ export function DeckDetailPage() {
                 </span>
               </span>
             </span>
-            <span className="hidden shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold sm:inline-block">
-              Khuyên dùng
+            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
+              {srsStats.newCount > 0
+                ? `${srsStats.newCount} từ mới`
+                : 'Đã học hết'}
             </span>
           </button>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {SECONDARY_MODES.map(({ mode, label, description, icon: Icon }) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => goToStudy(mode)}
-                className="flex cursor-pointer flex-col items-start justify-start gap-1.5 rounded-2xl border border-[#E2E8F0] border-b-4 border-b-slate-300 bg-white px-4 py-3.5 text-left transition-all duration-100 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:mb-[3px] active:translate-y-[3px] active:border-b dark:border-[#334155] dark:border-b-slate-950 dark:bg-[#1E293B] dark:hover:bg-slate-700/80"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {label}
-                </span>
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                  {description}
-                </span>
-              </button>
-            ))}
+            {SECONDARY_MODES.map(({ mode, label, description, icon: Icon }) => {
+              const isSrsBtn = mode === 'srs';
+              const hasDue = isSrsBtn && srsStats.dueCount > 0;
+
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => goToStudy(mode)}
+                  className={cn(
+                    'flex cursor-pointer flex-col items-start justify-start gap-1.5 rounded-2xl border border-b-4 px-4 py-3.5 text-left transition-all duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:mb-[3px] active:translate-y-[3px] active:border-b',
+                    hasDue
+                      ? 'border-amber-300 border-b-amber-500 bg-amber-50/70 hover:bg-amber-50 dark:border-amber-500/40 dark:border-b-amber-600 dark:bg-amber-500/10 dark:hover:bg-amber-500/15'
+                      : 'border-[#E2E8F0] border-b-slate-300 bg-white hover:bg-slate-50 dark:border-[#334155] dark:border-b-slate-950 dark:bg-[#1E293B] dark:hover:bg-slate-700/80',
+                  )}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'flex h-9 w-9 items-center justify-center rounded-xl',
+                        hasDue
+                          ? 'bg-amber-100 text-[#F59E0B] dark:bg-amber-500/20'
+                          : 'bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400',
+                      )}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+
+                    {isSrsBtn && (
+                      <Badge
+                        variant={hasDue ? 'warning' : 'neutral'}
+                        className="px-2 py-0.5 text-[11px]"
+                      >
+                        {srsStats.dueCount} đến hạn
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {label}
+                  </span>
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                    {description}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </Card>
@@ -425,7 +539,8 @@ export function DeckDetailPage() {
           {cards.length === 0 ? (
             <Card className="space-y-4 py-10 text-center">
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                Bộ từ này chưa có thẻ từ vựng nào. Hãy thêm từ lẻ hoặc nhập hàng loạt từ Gemini / JSON / CSV!
+                Bộ từ này chưa có thẻ từ vựng nào. Hãy thêm từ lẻ hoặc nhập hàng
+                loạt từ Gemini / JSON / CSV!
               </p>
               <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
                 <Button
@@ -451,11 +566,14 @@ export function DeckDetailPage() {
             </Card>
           ) : filteredCards.length === 0 ? (
             <Card className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Không tìm thấy từ vựng phù hợp với từ khóa &ldquo;{searchQuery}&rdquo;.
+              Không tìm thấy từ vựng phù hợp với từ khóa &ldquo;{searchQuery}
+              &rdquo;.
             </Card>
           ) : (
             filteredCards.map((card) => {
               const statusMeta = STATUS_META[card.srs.status];
+              const cardIsDue = isCardDue(card);
+              const nextReviewLabel = formatNextReviewLabel(card.srs);
               const displayWord = card.furigana || card.kanji || card.kana;
               const speechText = stripFurigana(displayWord);
               const audioKey = `deck-card-${card.id}`;
@@ -493,7 +611,9 @@ export function DeckDetailPage() {
                       {card.partOfSpeech && (
                         <Badge variant="neutral">{card.partOfSpeech}</Badge>
                       )}
-                      <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                      <Badge variant={statusMeta.variant}>
+                        {statusMeta.label}
+                      </Badge>
 
                       <button
                         type="button"
@@ -519,15 +639,29 @@ export function DeckDetailPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <p className="text-base font-bold text-[#4F46E5] dark:text-indigo-300">
-                      {card.meaning}
-                    </p>
-                    {card.romaji && (
-                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-                        {card.romaji}
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <p className="text-base font-bold text-[#4F46E5] dark:text-indigo-300">
+                        {card.meaning}
+                      </p>
+                      {card.romaji && (
+                        <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                          {card.romaji}
+                        </span>
+                      )}
+                    </div>
+
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 text-xs font-semibold',
+                        cardIsDue
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-slate-400 dark:text-slate-500',
+                      )}
+                    >
+                      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{nextReviewLabel}</span>
+                    </span>
                   </div>
 
                   {card.exampleJp && (

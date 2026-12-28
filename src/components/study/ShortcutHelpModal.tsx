@@ -15,7 +15,7 @@ interface ShortcutItem {
 }
 
 interface ShortcutSection {
-  id: 'global' | 'flashcard' | 'quiz' | 'typing';
+  id: 'global' | 'srs' | 'flashcard' | 'quiz' | 'typing';
   title: string;
   items: ShortcutItem[];
 }
@@ -32,6 +32,17 @@ const SHORTCUT_SECTIONS: ShortcutSection[] = [
       { keys: ['E'], description: 'Mở Sửa nhanh thẻ hiện tại' },
       { keys: ['?'], description: 'Mở / đóng bảng tra cứu phím tắt' },
       { keys: ['Esc'], description: 'Đóng hộp thoại đang mở' },
+    ],
+  },
+  {
+    id: 'srs',
+    title: 'Chế độ Ôn tập SRS',
+    items: [
+      { keys: ['Space'], description: 'Lật thẻ / Hiện đáp án' },
+      { keys: ['1'], description: 'Đánh giá Quên (ôn lại trong phiên)' },
+      { keys: ['2'], description: 'Đánh giá Khó' },
+      { keys: ['3'], description: 'Đánh giá Tốt' },
+      { keys: ['4'], description: 'Đánh giá Dễ' },
     ],
   },
   {
