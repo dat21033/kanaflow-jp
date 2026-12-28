@@ -79,6 +79,9 @@ export function SettingsPage() {
   const { showToast } = useToast();
 
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_USER_SETTINGS);
+  const [dailyGoalInput, setDailyGoalInput] = useState<string>(
+    String(DEFAULT_USER_SETTINGS.dailyGoal),
+  );
   const [isLoaded, setIsLoaded] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
@@ -87,6 +90,7 @@ export function SettingsPage() {
     void storageService.getSettings().then((loaded) => {
       if (!cancelled) {
         setSettings(loaded);
+        setDailyGoalInput(String(loaded.dailyGoal));
         setIsLoaded(true);
       }
     });
@@ -97,13 +101,38 @@ export function SettingsPage() {
 
   const persistUpdate = async (patch: Partial<UserSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
+    if (patch.dailyGoal !== undefined) {
+      setDailyGoalInput(String(patch.dailyGoal));
+    }
     try {
       const updated = await storageService.updateSettings(patch);
       setSettings(updated);
+      setDailyGoalInput(String(updated.dailyGoal));
       setJustSaved(true);
       window.setTimeout(() => setJustSaved(false), 1800);
     } catch {
       showToast('Không thể lưu cài đặt. Vui lòng thử lại.', 'error');
+    }
+  };
+
+  const handleDailyGoalInputChange = (rawValue: string) => {
+    setDailyGoalInput(rawValue);
+    const parsed = Number.parseInt(rawValue, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 200) {
+      void persistUpdate({ dailyGoal: parsed });
+    }
+  };
+
+  const handleDailyGoalInputBlur = () => {
+    const parsed = Number.parseInt(dailyGoalInput, 10);
+    if (!Number.isFinite(parsed)) {
+      setDailyGoalInput(String(settings.dailyGoal));
+      return;
+    }
+    const clamped = Math.max(1, Math.min(200, parsed));
+    setDailyGoalInput(String(clamped));
+    if (clamped !== settings.dailyGoal) {
+      void persistUpdate({ dailyGoal: clamped });
     }
   };
 
@@ -220,6 +249,26 @@ export function SettingsPage() {
                 {goal} từ
               </button>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label
+              htmlFor="daily-goal-input"
+              className="text-xs font-semibold text-slate-600 dark:text-slate-300"
+            >
+              Hoặc nhập mục tiêu tùy chỉnh (1–200 từ/ngày):
+            </label>
+            <input
+              id="daily-goal-input"
+              type="number"
+              min={1}
+              max={200}
+              inputMode="numeric"
+              value={dailyGoalInput}
+              onChange={(event) => handleDailyGoalInputChange(event.target.value)}
+              onBlur={handleDailyGoalInputBlur}
+              aria-label="Mục tiêu từ vựng mỗi ngày tùy chỉnh"
+              className="w-24 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-right text-sm font-bold tabular-nums text-[#0F172A] focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:focus:border-indigo-400"
+            />
           </div>
         </div>
 
