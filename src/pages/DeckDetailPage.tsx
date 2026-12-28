@@ -1,29 +1,44 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   BookMarked,
+  BookOpen,
   CheckCircle2,
   Clock,
+  Download,
   Info,
   Keyboard,
   Layers,
   ListChecks,
+  Pencil,
+  Plus,
   Search,
   Sparkles,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { CardEditorModal } from '../components/deck/CardEditorModal';
+import { DeckFormModal } from '../components/deck/DeckFormModal';
+import { ExportModal } from '../components/deck/ExportModal';
+import { ImportModal } from '../components/deck/ImportModal';
 import { AudioButton } from '../components/study/AudioButton';
 import { FuriganaText } from '../components/study/FuriganaText';
 import { Badge, type BadgeVariant } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import {
-  SAMPLE_CARDS,
-  SAMPLE_DECK_INFO,
-  SAMPLE_DECK_MAP,
-} from '../data/sampleCards';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { useToast } from '../components/ui/Toast';
 import { useSpeech } from '../hooks/useSpeech';
-import type { CardStatus, StudyMode } from '../types';
+import { storageService } from '../services/storage';
+import type {
+  Card as VocabCard,
+  CardStatus,
+  Deck,
+  ImportCardInput,
+  StudyMode,
+} from '../types';
 import { stripFurigana } from '../utils/furigana';
 
 const STATUS_META: Record<CardStatus, { label: string; variant: BadgeVariant }> = {
@@ -68,32 +83,167 @@ const SECONDARY_MODES: Array<{
 export function DeckDetailPage() {
   const { deckId } = useParams<{ deckId: string }>();
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { showToast } = useToast();
   const { isSupported, activeKey, notice, speak, cancel } = useSpeech();
 
-  const resolvedDeckId = deckId ?? 'sample-1';
-  const deck = SAMPLE_DECK_MAP[resolvedDeckId] ?? {
-    ...SAMPLE_DECK_INFO,
-    id: resolvedDeckId,
-    title: `Bộ từ mẫu (${resolvedDeckId})`,
-  };
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [allDecks, setAllDecks] = useState<Deck[]>([]);
+  const [cards, setCards] = useState<VocabCard[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [cardEditorOpen, setCardEditorOpen] = useState(false);
+  const [editingCard, setEditingCard] = useState<VocabCard | null>(null);
+  const [deletingCard, setDeletingCard] = useState<VocabCard | null>(null);
+  const [isDeletingCard, setIsDeletingCard] = useState(false);
+
+  const [deckFormOpen, setDeckFormOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [confirmDeleteDeckOpen, setConfirmDeleteDeckOpen] = useState(false);
+  const [isDeletingDeck, setIsDeletingDeck] = useState(false);
+
+  const loadDeckData = useCallback(async () => {
+    if (!deckId) {
+      setDeck(null);
+      setCards([]);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const [foundDeck, loadedDecks] = await Promise.all([
+        storageService.getDeckById(deckId),
+        storageService.getDecks(),
+      ]);
+
+      setAllDecks(loadedDecks);
+      setDeck(foundDeck);
+
+      if (foundDeck) {
+        const loadedCards = await storageService.getCardsByDeck(foundDeck.id);
+        setCards(loadedCards);
+      } else {
+        setCards([]);
+      }
+    } catch {
+      showToast('Không thể tải dữ liệu bộ từ.', 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [deckId, showToast]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    void loadDeckData();
+  }, [loadDeckData]);
 
   const filteredCards = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return SAMPLE_CARDS;
-    return SAMPLE_CARDS.filter(
+    if (!query) return cards;
+    return cards.filter(
       (card) =>
         card.kanji.toLowerCase().includes(query) ||
         card.kana.toLowerCase().includes(query) ||
         card.romaji.toLowerCase().includes(query) ||
+        card.hanViet.toLowerCase().includes(query) ||
         card.meaning.toLowerCase().includes(query),
     );
-  }, [searchQuery]);
+  }, [cards, searchQuery]);
 
   const goToStudy = (mode: StudyMode) => {
+    if (!deck) return;
     cancel();
-    navigate(`/study/${resolvedDeckId}?mode=${mode}`);
+    navigate(`/study/${deck.id}?mode=${mode}`);
   };
+
+  const handleSaveCard = async (input: ImportCardInput) => {
+    if (!deck) return;
+    if (editingCard) {
+      await storageService.updateCard(deck.id, editingCard.id, input);
+      showToast(`Đã cập nhật thẻ "${input.kanji || input.kana}".`, 'success');
+    } else {
+      await storageService.createCard(deck.id, input);
+      showToast(`Đã thêm thẻ "${input.kanji || input.kana}".`, 'success');
+    }
+    await loadDeckData();
+  };
+
+  const handleConfirmDeleteCard = async () => {
+    if (!deck || !deletingCard) return;
+    setIsDeletingCard(true);
+    try {
+      const label = deletingCard.kanji || deletingCard.kana;
+      await storageService.deleteCard(deck.id, deletingCard.id);
+      setDeletingCard(null);
+      await loadDeckData();
+      showToast(`Đã xóa thẻ "${label}".`, 'info');
+    } catch {
+      showToast('Không thể xóa thẻ. Vui lòng thử lại.', 'error');
+    } finally {
+      setIsDeletingCard(false);
+    }
+  };
+
+  const handleUpdateDeck = async (data: { title: string; description: string }) => {
+    if (!deck) return;
+    await storageService.updateDeck(deck.id, data);
+    await loadDeckData();
+    showToast(`Đã cập nhật thông tin bộ "${data.title}".`, 'success');
+  };
+
+  const handleConfirmDeleteDeck = async () => {
+    if (!deck) return;
+    setIsDeletingDeck(true);
+    try {
+      const title = deck.title;
+      await storageService.deleteDeck(deck.id);
+      showToast(`Đã xóa bộ từ "${title}".`, 'info');
+      navigate('/');
+    } catch {
+      showToast('Không thể xóa bộ từ. Vui lòng thử lại.', 'error');
+      setIsDeletingDeck(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Card className="h-52 animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
+        <Card className="h-32 animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
+      </div>
+    );
+  }
+
+  if (!deck) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="space-y-6"
+      >
+        <Card padding="lg" className="space-y-4 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <BookOpen className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              Không tìm thấy bộ từ vựng
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Bộ từ này có thể đã bị xóa hoặc đường dẫn không tồn tại.
+            </p>
+          </div>
+          <div className="pt-1">
+            <Button variant="primary" size="md" onClick={() => navigate('/')}>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Quay lại Trang chủ</span>
+            </Button>
+          </div>
+        </Card>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -102,8 +252,8 @@ export function DeckDetailPage() {
       transition={{ duration: 0.25 }}
       className="space-y-6"
     >
-      {/* Nút quay lại Trang chủ */}
-      <div>
+      {/* Thanh điều hướng quay lại */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/"
           onClick={cancel}
@@ -112,18 +262,26 @@ export function DeckDetailPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Quay lại Trang chủ</span>
         </Link>
+
+        <button
+          type="button"
+          onClick={() => setConfirmDeleteDeckOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-500 transition-colors hover:bg-red-50 hover:text-[#EF4444] dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Xóa bộ từ</span>
+        </button>
       </div>
 
-      {/* Header bộ từ */}
-      <Card className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* Header bộ từ & Nút hành động */}
+      <Card className="space-y-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary">
                 <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-                {SAMPLE_CARDS.length} từ vựng
+                {cards.length} từ vựng
               </Badge>
-              <Badge variant="warning">{deck.dueCount} từ đến hạn</Badge>
               <Badge variant="success">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {deck.masteredCount} đã thuộc
@@ -133,8 +291,50 @@ export function DeckDetailPage() {
               {deck.title}
             </h1>
             <p className="max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
-              {deck.description}
+              {deck.description || 'Chưa có mô tả cho bộ từ vựng này.'}
             </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setEditingCard(null);
+                setCardEditorOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Thêm từ lẻ</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setImportModalOpen(true)}
+            >
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              <span>Nhập thêm từ</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setExportModalOpen(true)}
+              disabled={cards.length === 0}
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Xuất file</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setDeckFormOpen(true)}
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              <span>Sửa bộ</span>
+            </Button>
           </div>
         </div>
 
@@ -186,27 +386,29 @@ export function DeckDetailPage() {
         </div>
       </Card>
 
-      {/* Ô tìm kiếm & Danh sách 10 từ vựng mẫu */}
+      {/* Ô tìm kiếm & Danh sách từ vựng */}
       <section aria-label="Danh sách từ vựng trong bộ" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Danh sách từ vựng ({filteredCards.length}/{SAMPLE_CARDS.length})
+            Danh sách từ vựng ({filteredCards.length}/{cards.length})
           </h2>
 
-          <div className="relative w-full sm:max-w-xs">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Tìm Kanji, Kana, Romaji, nghĩa..."
-              aria-label="Tìm kiếm từ vựng"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-4 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
-            />
-          </div>
+          {cards.length > 0 && (
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Tìm Kanji, Kana, Romaji, nghĩa..."
+                aria-label="Tìm kiếm từ vựng"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-4 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+              />
+            </div>
+          )}
         </div>
 
         {notice && (
@@ -220,14 +422,41 @@ export function DeckDetailPage() {
         )}
 
         <div className="space-y-3">
-          {filteredCards.length === 0 ? (
+          {cards.length === 0 ? (
+            <Card className="space-y-4 py-10 text-center">
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                Bộ từ này chưa có thẻ từ vựng nào. Hãy thêm từ lẻ hoặc nhập hàng loạt từ Gemini / JSON / CSV!
+              </p>
+              <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setEditingCard(null);
+                    setCardEditorOpen(true);
+                  }}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Thêm từ lẻ</span>
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setImportModalOpen(true)}
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>Nhập từ vựng</span>
+                </Button>
+              </div>
+            </Card>
+          ) : filteredCards.length === 0 ? (
             <Card className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Không tìm thấy từ vựng phù hợp với từ khóa &ldquo;{searchQuery}&rdquo;.
             </Card>
           ) : (
             filteredCards.map((card) => {
               const statusMeta = STATUS_META[card.srs.status];
-              const displayWord = card.furigana || card.kana;
+              const displayWord = card.furigana || card.kanji || card.kana;
               const speechText = stripFurigana(displayWord);
               const audioKey = `deck-card-${card.id}`;
 
@@ -260,11 +489,33 @@ export function DeckDetailPage() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {card.partOfSpeech && (
                         <Badge variant="neutral">{card.partOfSpeech}</Badge>
                       )}
                       <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCard(card);
+                          setCardEditorOpen(true);
+                        }}
+                        aria-label={`Sửa thẻ ${card.kanji || card.kana}`}
+                        title="Sửa thẻ"
+                        className="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#4F46E5] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingCard(card)}
+                        aria-label={`Xóa thẻ ${card.kanji || card.kana}`}
+                        title="Xóa thẻ"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-[#EF4444] dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
 
@@ -301,6 +552,66 @@ export function DeckDetailPage() {
           )}
         </div>
       </section>
+
+      {/* Modals */}
+      <CardEditorModal
+        isOpen={cardEditorOpen}
+        onClose={() => setCardEditorOpen(false)}
+        initialCard={editingCard}
+        onSave={handleSaveCard}
+      />
+
+      <DeckFormModal
+        isOpen={deckFormOpen}
+        onClose={() => setDeckFormOpen(false)}
+        initialDeck={deck}
+        onSubmit={handleUpdateDeck}
+      />
+
+      <ImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        decks={allDecks}
+        defaultDeckId={deck.id}
+        onImported={(summary) => {
+          if (summary.deckId !== deck.id) {
+            navigate(`/decks/${summary.deckId}`);
+          } else {
+            void loadDeckData();
+          }
+        }}
+      />
+
+      <ExportModal
+        isOpen={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        deck={deck}
+        cards={cards}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deletingCard)}
+        title="Xóa thẻ từ vựng?"
+        description={`Bạn có chắc muốn xóa thẻ "${deletingCard?.kanji || deletingCard?.kana || ''}" (${deletingCard?.meaning || ''}) khỏi bộ từ này?`}
+        confirmLabel="Xóa thẻ"
+        cancelLabel="Giữ lại"
+        variant="danger"
+        isLoading={isDeletingCard}
+        onConfirm={() => void handleConfirmDeleteCard()}
+        onCancel={() => setDeletingCard(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={confirmDeleteDeckOpen}
+        title="Xóa toàn bộ bộ từ này?"
+        description={`Bộ "${deck.title}" cùng toàn bộ ${cards.length} thẻ bên trong sẽ bị xóa vĩnh viễn.`}
+        confirmLabel="Xóa bộ từ"
+        cancelLabel="Giữ lại"
+        variant="danger"
+        isLoading={isDeletingDeck}
+        onConfirm={() => void handleConfirmDeleteDeck()}
+        onCancel={() => setConfirmDeleteDeckOpen(false)}
+      />
     </motion.div>
   );
 }

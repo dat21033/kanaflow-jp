@@ -10,6 +10,11 @@ export type CreateDeckInput = Pick<Deck, 'title' | 'description'>;
 export type UpdateDeckInput = Partial<Pick<Deck, 'title' | 'description'>>;
 export type UpdateCardInput = Partial<Omit<Card, 'id' | 'createdAt'>>;
 
+export interface BulkCardUpdateItem {
+  cardId: string;
+  updates: UpdateCardInput;
+}
+
 /**
  * Hợp đồng lưu trữ thống nhất cho toàn bộ ứng dụng.
  * Giai đoạn 3 sẽ implement bằng LocalStorageService;
@@ -29,6 +34,7 @@ export interface IStorageService {
   createCard(deckId: string, input: ImportCardInput): Promise<Card>;
   createCards(deckId: string, inputs: ImportCardInput[]): Promise<Card[]>;
   updateCard(deckId: string, cardId: string, updates: UpdateCardInput): Promise<Card>;
+  updateCards(deckId: string, items: BulkCardUpdateItem[]): Promise<Card[]>;
   deleteCard(deckId: string, cardId: string): Promise<void>;
 
   // User Settings

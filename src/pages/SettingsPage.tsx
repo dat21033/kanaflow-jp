@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
+  Check,
   Gauge,
   Moon,
   Palette,
@@ -12,8 +13,10 @@ import {
 } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
+import { useToast } from '../components/ui/Toast';
 import { useTheme } from '../contexts/ThemeContext';
-import type { UserSettings } from '../types';
+import { DEFAULT_USER_SETTINGS, storageService } from '../services/storage';
+import type { ThemeMode, UserSettings } from '../types';
 import { cn } from '../utils/cn';
 
 const DAILY_GOAL_OPTIONS = [10, 20, 30, 50] as const;
@@ -73,15 +76,41 @@ function ToggleSwitch({
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { showToast } = useToast();
 
-  const [settings, setSettings] = useState<Omit<UserSettings, 'theme'>>({
-    dailyGoal: 20,
-    batchSize: 5,
-    showFurigana: true,
-    showRomaji: false,
-    autoPlayAudio: true,
-    audioRate: 1.0,
-  });
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_USER_SETTINGS);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void storageService.getSettings().then((loaded) => {
+      if (!cancelled) {
+        setSettings(loaded);
+        setIsLoaded(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistUpdate = async (patch: Partial<UserSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+    try {
+      const updated = await storageService.updateSettings(patch);
+      setSettings(updated);
+      setJustSaved(true);
+      window.setTimeout(() => setJustSaved(false), 1800);
+    } catch {
+      showToast('Không thể lưu cài đặt. Vui lòng thử lại.', 'error');
+    }
+  };
+
+  const handleThemeChange = (nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+    void persistUpdate({ theme: nextTheme });
+  };
 
   return (
     <motion.div
@@ -99,10 +128,21 @@ export function SettingsPage() {
             Tùy chỉnh giao diện, nhịp độ học và hiển thị tiếng Nhật theo thói quen của bạn
           </p>
         </div>
-        <Badge variant="neutral">Khung UI Giai đoạn 1</Badge>
+        <Badge variant={justSaved ? 'success' : 'neutral'}>
+          {justSaved ? (
+            <>
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              Đã lưu thay đổi
+            </>
+          ) : isLoaded ? (
+            'Tự động lưu cục bộ'
+          ) : (
+            'Đang tải...'
+          )}
+        </Badge>
       </div>
 
-      {/* Giao diện Light / Dark Mode (hoạt động thật với ThemeContext) */}
+      {/* Giao diện Light / Dark Mode */}
       <Card className="space-y-4">
         <div className="flex items-center gap-2.5">
           <Palette className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
@@ -116,7 +156,7 @@ export function SettingsPage() {
             type="button"
             role="radio"
             aria-checked={theme === 'light'}
-            onClick={() => setTheme('light')}
+            onClick={() => handleThemeChange('light')}
             className={cn(
               'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
               theme === 'light'
@@ -132,7 +172,7 @@ export function SettingsPage() {
             type="button"
             role="radio"
             aria-checked={theme === 'dark'}
-            onClick={() => setTheme('dark')}
+            onClick={() => handleThemeChange('dark')}
             className={cn(
               'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
               theme === 'dark'
@@ -169,9 +209,7 @@ export function SettingsPage() {
               <button
                 key={goal}
                 type="button"
-                onClick={() =>
-                  setSettings((prev) => ({ ...prev, dailyGoal: goal }))
-                }
+                onClick={() => void persistUpdate({ dailyGoal: goal })}
                 className={cn(
                   'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
                   settings.dailyGoal === goal
@@ -202,9 +240,7 @@ export function SettingsPage() {
               <button
                 key={size}
                 type="button"
-                onClick={() =>
-                  setSettings((prev) => ({ ...prev, batchSize: size }))
-                }
+                onClick={() => void persistUpdate({ batchSize: size })}
                 className={cn(
                   'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
                   settings.batchSize === size
@@ -223,7 +259,7 @@ export function SettingsPage() {
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
-              Tốc độ đọc phát âm
+              Tốc độ đọc phát âm mặc định
             </span>
             <Badge variant="neutral">{settings.audioRate}x</Badge>
           </div>
@@ -232,9 +268,7 @@ export function SettingsPage() {
               <button
                 key={option.value}
                 type="button"
-                onClick={() =>
-                  setSettings((prev) => ({ ...prev, audioRate: option.value }))
-                }
+                onClick={() => void persistUpdate({ audioRate: option.value })}
                 className={cn(
                   'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
                   settings.audioRate === option.value
@@ -264,27 +298,21 @@ export function SettingsPage() {
             label="Hiển thị Furigana"
             description="Hiển thị cách đọc Kana nhỏ phía trên chữ Kanji"
             checked={settings.showFurigana}
-            onChange={(value) =>
-              setSettings((prev) => ({ ...prev, showFurigana: value }))
-            }
+            onChange={(value) => void persistUpdate({ showFurigana: value })}
           />
           <ToggleSwitch
             id="toggle-romaji"
             label="Hiển thị Romaji"
             description="Hiển thị phiên âm chữ cái Latinh hỗ trợ người mới bắt đầu"
             checked={settings.showRomaji}
-            onChange={(value) =>
-              setSettings((prev) => ({ ...prev, showRomaji: value }))
-            }
+            onChange={(value) => void persistUpdate({ showRomaji: value })}
           />
           <ToggleSwitch
             id="toggle-autoplay"
             label="Tự động đọc phát âm"
             description="Tự động phát giọng tiếng Nhật khi mở thẻ từ mới"
             checked={settings.autoPlayAudio}
-            onChange={(value) =>
-              setSettings((prev) => ({ ...prev, autoPlayAudio: value }))
-            }
+            onChange={(value) => void persistUpdate({ autoPlayAudio: value })}
           />
         </div>
       </Card>

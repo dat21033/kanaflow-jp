@@ -1,6 +1,6 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Lightbulb, RotateCw } from 'lucide-react';
+import { Lightbulb, Pencil, RotateCw } from 'lucide-react';
 import type { Card as VocabCard } from '../../types';
 import { cn } from '../../utils/cn';
 import type { SpeechRate } from '../../utils/speech';
@@ -19,6 +19,7 @@ export interface FlashcardProps {
   activeAudioKey: string | null;
   onSpeakWord: (rate: SpeechRate) => void;
   onSpeakExample: (rate: SpeechRate) => void;
+  onEdit?: () => void;
 }
 
 export function Flashcard({
@@ -32,6 +33,7 @@ export function Flashcard({
   activeAudioKey,
   onSpeakWord,
   onSpeakExample,
+  onEdit,
 }: FlashcardProps) {
   const displayWord = card.furigana || card.kana;
   const hasPartOfSpeech = card.partOfSpeech.trim().length > 0;
@@ -47,6 +49,11 @@ export function Flashcard({
       event.preventDefault();
       onFlip();
     }
+  };
+
+  const handleEditClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onEdit?.();
   };
 
   return (
@@ -74,15 +81,28 @@ export function Flashcard({
             isFlipped ? 'pointer-events-none' : 'pointer-events-auto',
           )}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               Mặt trước
             </span>
-            {card.kanji && (
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-                Kanji
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {card.kanji && (
+                <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                  Kanji
+                </span>
+              )}
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={handleEditClick}
+                  aria-label="Sửa nhanh thẻ này"
+                  title="Sửa nhanh thẻ này"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-[#4F46E5]/50 hover:bg-indigo-50 hover:text-[#4F46E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:border-[#334155] dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="my-auto flex flex-col items-center justify-center py-6 text-center">
@@ -152,17 +172,30 @@ export function Flashcard({
                 )}
               </div>
 
-              <AudioControls
-                size="sm"
-                onPlayNormal={() => onSpeakWord(1.0)}
-                onPlaySlow={() => onSpeakWord(0.75)}
-                activeKey={activeAudioKey}
-                normalKey={`word-normal-${card.id}`}
-                slowKey={`word-slow-${card.id}`}
-                disabled={!isSpeechSupported}
-                tooltip={speechTooltip}
-                targetLabel="từ vựng"
-              />
+              <div className="flex items-center gap-2">
+                <AudioControls
+                  size="sm"
+                  onPlayNormal={() => onSpeakWord(1.0)}
+                  onPlaySlow={() => onSpeakWord(0.75)}
+                  activeKey={activeAudioKey}
+                  normalKey={`word-normal-${card.id}`}
+                  slowKey={`word-slow-${card.id}`}
+                  disabled={!isSpeechSupported}
+                  tooltip={speechTooltip}
+                  targetLabel="từ vựng"
+                />
+                {onEdit && (
+                  <button
+                    type="button"
+                    onClick={handleEditClick}
+                    aria-label="Sửa nhanh thẻ này"
+                    title="Sửa nhanh thẻ này"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-[#4F46E5]/50 hover:bg-indigo-50 hover:text-[#4F46E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:border-[#334155] dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Lớp 2: Badge Loại từ & Âm Hán Việt */}

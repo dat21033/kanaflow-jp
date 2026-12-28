@@ -7,9 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { storageService } from '../services/storage';
 import type { ThemeMode } from '../types';
-
-const THEME_STORAGE_KEY = 'kanaflow_theme';
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -19,30 +18,32 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getInitialTheme(): ThemeMode {
+function getFallbackTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
-
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') {
-      return stored;
-    }
-  } catch {
-    // Bỏ qua lỗi truy cập storage (ví dụ chế độ riêng tư hạn chế)
-  }
-
   if (
     window.matchMedia &&
     window.matchMedia('(prefers-color-scheme: dark)').matches
   ) {
     return 'dark';
   }
-
   return 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const [theme, setThemeState] = useState<ThemeMode>(getFallbackTheme);
+
+  // Đồng bộ theme đã lưu từ storageService ngay khi khởi chạy
+  useEffect(() => {
+    let cancelled = false;
+    void storageService.getSettings().then((settings) => {
+      if (!cancelled) {
+        setThemeState(settings.theme);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -51,20 +52,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Bỏ qua nếu không thể ghi localStorage
-    }
   }, [theme]);
 
   const setTheme = useCallback((nextTheme: ThemeMode) => {
     setThemeState(nextTheme);
+    void storageService.updateSettings({ theme: nextTheme });
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => {
+      const nextTheme: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      void storageService.updateSettings({ theme: nextTheme });
+      return nextTheme;
+    });
   }, []);
 
   const value = useMemo(
