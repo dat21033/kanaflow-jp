@@ -1,0 +1,293 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  BookOpen,
+  Gauge,
+  Moon,
+  Palette,
+  Sliders,
+  Sun,
+  Target,
+  Volume2,
+} from 'lucide-react';
+import { Badge } from '../components/ui/Badge';
+import { Card } from '../components/ui/Card';
+import { useTheme } from '../contexts/ThemeContext';
+import type { UserSettings } from '../types';
+import { cn } from '../utils/cn';
+
+const DAILY_GOAL_OPTIONS = [10, 20, 30, 50] as const;
+const BATCH_SIZE_OPTIONS = [5, 6, 7] as const;
+const AUDIO_RATE_OPTIONS: Array<{ value: 1.0 | 0.75; label: string }> = [
+  { value: 1.0, label: '1.0x (Chuẩn)' },
+  { value: 0.75, label: '0.75x (Chậm)' },
+];
+
+interface ToggleSwitchProps {
+  id: string;
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (nextValue: boolean) => void;
+}
+
+function ToggleSwitch({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+}: ToggleSwitchProps) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+      <label htmlFor={id} className="cursor-pointer space-y-0.5">
+        <span className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+          {label}
+        </span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400">
+          {description}
+        </span>
+      </label>
+
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={cn(
+          'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]',
+          checked ? 'bg-[#4F46E5]' : 'bg-slate-300 dark:bg-slate-600',
+        )}
+      >
+        <span
+          className={cn(
+            'inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform',
+            checked ? 'translate-x-6' : 'translate-x-1',
+          )}
+        />
+      </button>
+    </div>
+  );
+}
+
+export function SettingsPage() {
+  const { theme, setTheme } = useTheme();
+
+  const [settings, setSettings] = useState<Omit<UserSettings, 'theme'>>({
+    dailyGoal: 20,
+    batchSize: 5,
+    showFurigana: true,
+    showRomaji: false,
+    autoPlayAudio: true,
+    audioRate: 1.0,
+  });
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="space-y-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+            Cài đặt
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Tùy chỉnh giao diện, nhịp độ học và hiển thị tiếng Nhật theo thói quen của bạn
+          </p>
+        </div>
+        <Badge variant="neutral">Khung UI Giai đoạn 1</Badge>
+      </div>
+
+      {/* Giao diện Light / Dark Mode (hoạt động thật với ThemeContext) */}
+      <Card className="space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Palette className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            Giao diện hiển thị
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Chọn giao diện sáng hoặc tối">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={theme === 'light'}
+            onClick={() => setTheme('light')}
+            className={cn(
+              'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
+              theme === 'light'
+                ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300'
+                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600',
+            )}
+          >
+            <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+            <span>Light Mode</span>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={theme === 'dark'}
+            onClick={() => setTheme('dark')}
+            className={cn(
+              'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
+              theme === 'dark'
+                ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5] dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-300'
+                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600',
+            )}
+          >
+            <Moon className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+            <span>Dark Mode</span>
+          </button>
+        </div>
+      </Card>
+
+      {/* Mục tiêu ngày & Kích thước cụm học */}
+      <Card className="space-y-6">
+        <div className="flex items-center gap-2.5">
+          <Sliders className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            Nhịp độ học tập
+          </h2>
+        </div>
+
+        {/* Mục tiêu ngày */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Target className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              Mục tiêu ngày
+            </span>
+            <Badge variant="primary">{settings.dailyGoal} từ / ngày</Badge>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {DAILY_GOAL_OPTIONS.map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({ ...prev, dailyGoal: goal }))
+                }
+                className={cn(
+                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  settings.dailyGoal === goal
+                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
+                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                )}
+              >
+                {goal} từ
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Kích thước cụm học (5-7 từ) */}
+        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+              <BookOpen className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              Kích thước cụm học
+            </span>
+            <Badge variant="primary">{settings.batchSize} từ / cụm</Badge>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Số từ mới học trong mỗi chặng Flashcard → Trắc nghiệm → Gõ từ (khuyến nghị 5–7 từ).
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {BATCH_SIZE_OPTIONS.map((size) => (
+              <button
+                key={size}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({ ...prev, batchSize: size }))
+                }
+                className={cn(
+                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  settings.batchSize === size
+                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
+                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                )}
+              >
+                {size} từ
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tốc độ đọc */}
+        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+              <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              Tốc độ đọc phát âm
+            </span>
+            <Badge variant="neutral">{settings.audioRate}x</Badge>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {AUDIO_RATE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({ ...prev, audioRate: option.value }))
+                }
+                className={cn(
+                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  settings.audioRate === option.value
+                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
+                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      {/* Công tắc Furigana / Romaji / Tự động đọc */}
+      <Card className="space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Volume2 className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            Hiển thị & Âm thanh
+          </h2>
+        </div>
+
+        <div className="divide-y divide-[#E2E8F0] dark:divide-[#334155]">
+          <ToggleSwitch
+            id="toggle-furigana"
+            label="Hiển thị Furigana"
+            description="Hiển thị cách đọc Kana nhỏ phía trên chữ Kanji"
+            checked={settings.showFurigana}
+            onChange={(value) =>
+              setSettings((prev) => ({ ...prev, showFurigana: value }))
+            }
+          />
+          <ToggleSwitch
+            id="toggle-romaji"
+            label="Hiển thị Romaji"
+            description="Hiển thị phiên âm chữ cái Latinh hỗ trợ người mới bắt đầu"
+            checked={settings.showRomaji}
+            onChange={(value) =>
+              setSettings((prev) => ({ ...prev, showRomaji: value }))
+            }
+          />
+          <ToggleSwitch
+            id="toggle-autoplay"
+            label="Tự động đọc phát âm"
+            description="Tự động phát giọng tiếng Nhật khi mở thẻ từ mới"
+            checked={settings.autoPlayAudio}
+            onChange={(value) =>
+              setSettings((prev) => ({ ...prev, autoPlayAudio: value }))
+            }
+          />
+        </div>
+      </Card>
+    </motion.div>
+  );
+}

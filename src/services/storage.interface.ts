@@ -1,0 +1,41 @@
+import type {
+  Card,
+  Deck,
+  ImportCardInput,
+  UserSettings,
+  UserStats,
+} from '../types';
+
+export type CreateDeckInput = Pick<Deck, 'title' | 'description'>;
+export type UpdateDeckInput = Partial<Pick<Deck, 'title' | 'description'>>;
+export type UpdateCardInput = Partial<Omit<Card, 'id' | 'createdAt'>>;
+
+/**
+ * Hợp đồng lưu trữ thống nhất cho toàn bộ ứng dụng.
+ * Giai đoạn 3 sẽ implement bằng LocalStorageService;
+ * Giai đoạn 6 sẽ implement bằng FirestoreStorageService.
+ */
+export interface IStorageService {
+  // Deck CRUD
+  getDecks(): Promise<Deck[]>;
+  getDeckById(deckId: string): Promise<Deck | null>;
+  createDeck(input: CreateDeckInput): Promise<Deck>;
+  updateDeck(deckId: string, updates: UpdateDeckInput): Promise<Deck>;
+  deleteDeck(deckId: string): Promise<void>;
+
+  // Card CRUD
+  getCardsByDeck(deckId: string): Promise<Card[]>;
+  getCardById(deckId: string, cardId: string): Promise<Card | null>;
+  createCard(deckId: string, input: ImportCardInput): Promise<Card>;
+  createCards(deckId: string, inputs: ImportCardInput[]): Promise<Card[]>;
+  updateCard(deckId: string, cardId: string, updates: UpdateCardInput): Promise<Card>;
+  deleteCard(deckId: string, cardId: string): Promise<void>;
+
+  // User Settings
+  getSettings(): Promise<UserSettings>;
+  updateSettings(updates: Partial<UserSettings>): Promise<UserSettings>;
+
+  // User Stats
+  getStats(): Promise<UserStats>;
+  updateStats(updates: Partial<UserStats>): Promise<UserStats>;
+}
