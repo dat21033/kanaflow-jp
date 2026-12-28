@@ -98,13 +98,27 @@ export function TypingView({
   const [wrongCards, setWrongCards] = useState<VocabCard[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const isComposingRef = useRef(false);
   const deckIdRef = useRef(deckId);
   const autoPlayRef = useRef(autoPlayAudio);
   autoPlayRef.current = autoPlayAudio;
   const audioRateRef = useRef(audioRate);
   audioRateRef.current = audioRate;
+  const shortcutsEnabledRef = useRef(shortcutsEnabled);
+  shortcutsEnabledRef.current = shortcutsEnabled;
+  const isCompletedRef = useRef(isCompleted);
+  isCompletedRef.current = isCompleted;
+
+  // Callback ref đảm bảo ô input tự động được focus ngay khi motion.div mới mount sau AnimatePresence mode="wait"
+  const setInputRef = useCallback((node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (node && shortcutsEnabledRef.current && !isCompletedRef.current) {
+      window.requestAnimationFrame(() => {
+        node.focus();
+      });
+    }
+  }, []);
 
   // Khởi tạo lại phiên nếu chuyển sang bộ từ khác
   useEffect(() => {
@@ -143,17 +157,37 @@ export function TypingView({
     );
   }, [cards, isCompleted]);
 
+  const currentCard = sessionCards[currentIndex] ?? null;
+  const activeCardIdRef = useRef<string | null>(currentCard?.id ?? null);
+
   useEffect(() => {
+    if (sessionCards.length === 0 && cards.length > 0 && !isCompleted) {
+      setIsCompleted(true);
+      setInputValue('');
+      setHintLevel(0);
+      setEvaluation(null);
+      setOverriddenAsCorrect(false);
+      return;
+    }
+
     if (sessionCards.length > 0 && currentIndex >= sessionCards.length) {
       setCurrentIndex(sessionCards.length - 1);
       setInputValue('');
       setHintLevel(0);
       setEvaluation(null);
       setOverriddenAsCorrect(false);
+      return;
     }
-  }, [sessionCards.length, currentIndex]);
 
-  const currentCard = sessionCards[currentIndex] ?? null;
+    const nextCardId = currentCard?.id ?? null;
+    if (activeCardIdRef.current !== nextCardId) {
+      activeCardIdRef.current = nextCardId;
+      setInputValue('');
+      setHintLevel(0);
+      setEvaluation(null);
+      setOverriddenAsCorrect(false);
+    }
+  }, [sessionCards.length, currentIndex, currentCard?.id, cards.length, isCompleted]);
   const targetScript = useMemo(
     () => (currentCard ? detectTargetScript(currentCard.kana) : 'hiragana'),
     [currentCard],
@@ -500,7 +534,7 @@ export function TypingView({
             <div className="space-y-3 pt-1">
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <input
-                  ref={inputRef}
+                  ref={setInputRef}
                   type="text"
                   value={inputValue}
                   readOnly={Boolean(evaluation)}
@@ -627,7 +661,7 @@ export function TypingView({
                         Bạn gõ:
                       </span>
                       <span className="font-jp rounded-lg bg-red-100 px-2.5 py-0.5 font-bold text-red-900 line-through dark:bg-red-500/20 dark:text-red-200">
-                        {evaluation.normalizedInput || inputValue}
+                        {inputValue.trim() || evaluation.normalizedInput}
                       </span>
                     </div>
                   )}

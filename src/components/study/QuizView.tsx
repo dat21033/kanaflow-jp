@@ -128,13 +128,29 @@ export function QuizView({
     );
   }, [cards, direction, isCompleted]);
 
-  // Đảm bảo currentIndex luôn hợp lệ sau khi xóa thẻ
+  // Đảm bảo currentIndex và selectedOptionId luôn hợp lệ sau khi xóa thẻ
   useEffect(() => {
+    if (questions.length === 0 && cards.length > 0 && !isCompleted) {
+      setIsCompleted(true);
+      setSelectedOptionId(null);
+      return;
+    }
+
     if (questions.length > 0 && currentIndex >= questions.length) {
       setCurrentIndex(questions.length - 1);
       setSelectedOptionId(null);
+      return;
     }
-  }, [questions.length, currentIndex]);
+
+    const activeQ = questions[currentIndex];
+    if (
+      activeQ &&
+      selectedOptionId !== null &&
+      !activeQ.options.some((opt) => opt.id === selectedOptionId)
+    ) {
+      setSelectedOptionId(null);
+    }
+  }, [questions, currentIndex, selectedOptionId, cards.length, isCompleted]);
 
   const currentQuestion = questions[currentIndex] ?? null;
   const currentCard = currentQuestion?.card ?? null;

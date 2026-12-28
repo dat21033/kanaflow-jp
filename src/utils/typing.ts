@@ -87,7 +87,11 @@ export function normalizeJapaneseAnswer(
     return '';
   }
 
-  const withFinalN = finalizePendingN(value, targetScript);
+  let processed = value.trim();
+  if (LATIN_OR_HYPHEN_PATTERN.test(processed)) {
+    processed = convertTypingInput(processed, targetScript);
+  }
+  const withFinalN = finalizePendingN(processed, targetScript);
   return withFinalN.replace(ANSWER_STRIP_PATTERN, '').trim();
 }
 

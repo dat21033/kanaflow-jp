@@ -34,22 +34,25 @@ export function shuffleArray<T>(items: readonly T[]): T[] {
   return result;
 }
 
+function getMeaningKey(card: Card): string {
+  return card.meaning.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function getVisibleJpKey(card: Card): string {
+  return stripFurigana(card.furigana || card.kanji || card.kana)
+    .trim()
+    .toLowerCase();
+}
+
+function getKanaKey(card: Card): string {
+  return card.kana.trim().toLowerCase();
+}
+
 function getOptionLabel(card: Card, direction: QuizDirection): string {
   if (direction === 'jp-to-vi') {
     return card.meaning.trim();
   }
   return (card.furigana || card.kanji || card.kana).trim();
-}
-
-function getOptionComparisonKey(card: Card, direction: QuizDirection): string {
-  if (direction === 'jp-to-vi') {
-    return card.meaning.trim().toLowerCase().replace(/\s+/g, ' ');
-  }
-  const visibleJp = stripFurigana(card.furigana || card.kanji || card.kana)
-    .trim()
-    .toLowerCase();
-  const kana = card.kana.trim().toLowerCase();
-  return `${visibleJp}|${kana}`;
 }
 
 function buildOption(
@@ -86,8 +89,13 @@ export function generateQuizQuestions(
   const shuffledTargets = shuffleArray(cards);
 
   return shuffledTargets.map((targetCard, index) => {
-    const correctKey = getOptionComparisonKey(targetCard, direction);
-    const seenKeys = new Set<string>([correctKey]);
+    const targetMeaningKey = getMeaningKey(targetCard);
+    const targetVisibleJpKey = getVisibleJpKey(targetCard);
+    const targetKanaKey = getKanaKey(targetCard);
+
+    const seenMeanings = new Set<string>([targetMeaningKey]);
+    const seenVisibleJp = new Set<string>([targetVisibleJpKey]);
+    const seenKanas = new Set<string>([targetKanaKey]);
 
     const distractorCandidates = shuffleArray(
       poolCards.filter((candidate) => candidate.id !== targetCard.id),
@@ -102,11 +110,39 @@ export function generateQuizQuestions(
       if (!candidateLabel) {
         continue;
       }
-      const key = getOptionComparisonKey(candidate, direction);
-      if (seenKeys.has(key)) {
-        continue;
+
+      const candidateMeaningKey = getMeaningKey(candidate);
+      const candidateVisibleJpKey = getVisibleJpKey(candidate);
+      const candidateKanaKey = getKanaKey(candidate);
+
+      if (direction === 'jp-to-vi') {
+        // Không trùng nghĩa tiếng Việt giữa các nút, và không chọn từ có mặt chữ Nhật giống hệt đề bài
+        if (seenMeanings.has(candidateMeaningKey)) {
+          continue;
+        }
+        if (
+          candidateVisibleJpKey === targetVisibleJpKey &&
+          candidateKanaKey === targetKanaKey
+        ) {
+          continue;
+        }
+        seenMeanings.add(candidateMeaningKey);
+      } else {
+        // Không chọn đáp án nhiễu có cùng nghĩa tiếng Việt với đề bài,
+        // và không để 2 nút đáp án hiển thị giống hệt nhau (kể cả khi tắt Furigana) hoặc trùng kana
+        if (candidateMeaningKey === targetMeaningKey) {
+          continue;
+        }
+        if (
+          seenVisibleJp.has(candidateVisibleJpKey) ||
+          seenKanas.has(candidateKanaKey)
+        ) {
+          continue;
+        }
+        seenVisibleJp.add(candidateVisibleJpKey);
+        seenKanas.add(candidateKanaKey);
       }
-      seenKeys.add(key);
+
       distractors.push(buildOption(targetCard.id, candidate, direction, false));
     }
 
