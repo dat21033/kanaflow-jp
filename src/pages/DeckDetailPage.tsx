@@ -5,6 +5,7 @@ import {
   BookMarked,
   CheckCircle2,
   Clock,
+  Info,
   Keyboard,
   Layers,
   ListChecks,
@@ -12,111 +13,18 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AudioButton } from '../components/study/AudioButton';
+import { FuriganaText } from '../components/study/FuriganaText';
 import { Badge, type BadgeVariant } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
-import type { Card as VocabCard, CardStatus, StudyMode } from '../types';
-
-interface SampleDeckMeta {
-  title: string;
-  description: string;
-  cardCount: number;
-  masteredCount: number;
-  dueCount: number;
-}
-
-const SAMPLE_DECK_MAP: Record<string, SampleDeckMeta> = {
-  'sample-1': {
-    title: 'Minna no Nihongo — Bài 1',
-    description:
-      'Chào hỏi, giới thiệu bản thân và nghề nghiệp cơ bản cho người mới bắt đầu.',
-    cardCount: 25,
-    masteredCount: 10,
-    dueCount: 8,
-  },
-  'sample-2': {
-    title: 'Động từ giao tiếp N5',
-    description:
-      'Những động từ thông dụng nhất trong sinh hoạt và hội thoại hằng ngày.',
-    cardCount: 30,
-    masteredCount: 18,
-    dueCount: 4,
-  },
-};
-
-const SAMPLE_CARDS: VocabCard[] = [
-  {
-    id: 'card-1',
-    kanji: '日本語',
-    kana: 'にほんご',
-    furigana: '日[に]本[ほん]語[ご]',
-    romaji: 'nihongo',
-    hanViet: 'NHẬT BẢN NGỮ',
-    meaning: 'Tiếng Nhật',
-    partOfSpeech: 'Danh từ',
-    exampleJp: '毎日日本語を勉強します。',
-    exampleVi: 'Mỗi ngày tôi đều học tiếng Nhật.',
-    note: '',
-    createdAt: 1735000000000,
-    updatedAt: 1735000000000,
-    srs: {
-      status: 'mastered',
-      easeFactor: 2.5,
-      interval: 24,
-      repetitions: 5,
-      lapses: 0,
-      nextReviewAt: null,
-      lastReviewedAt: null,
-    },
-  },
-  {
-    id: 'card-2',
-    kanji: '食べる',
-    kana: 'たべる',
-    furigana: '食[た]べる',
-    romaji: 'taberu',
-    hanViet: 'THỰC',
-    meaning: 'Ăn',
-    partOfSpeech: 'Động từ nhóm II',
-    exampleJp: '朝ごはんを食べます。',
-    exampleVi: 'Tôi ăn bữa sáng.',
-    note: '',
-    createdAt: 1735000000000,
-    updatedAt: 1735000000000,
-    srs: {
-      status: 'review',
-      easeFactor: 2.5,
-      interval: 4,
-      repetitions: 2,
-      lapses: 0,
-      nextReviewAt: null,
-      lastReviewedAt: null,
-    },
-  },
-  {
-    id: 'card-3',
-    kanji: '',
-    kana: 'ありがとう',
-    furigana: 'ありがとう',
-    romaji: 'arigatou',
-    hanViet: '',
-    meaning: 'Cảm ơn',
-    partOfSpeech: 'Thán từ',
-    exampleJp: 'いつもありがとうございます。',
-    exampleVi: 'Lúc nào cũng cảm ơn bạn rất nhiều.',
-    note: '',
-    createdAt: 1735000000000,
-    updatedAt: 1735000000000,
-    srs: {
-      status: 'new',
-      easeFactor: 2.5,
-      interval: 0,
-      repetitions: 0,
-      lapses: 0,
-      nextReviewAt: null,
-      lastReviewedAt: null,
-    },
-  },
-];
+import {
+  SAMPLE_CARDS,
+  SAMPLE_DECK_INFO,
+  SAMPLE_DECK_MAP,
+} from '../data/sampleCards';
+import { useSpeech } from '../hooks/useSpeech';
+import type { CardStatus, StudyMode } from '../types';
+import { stripFurigana } from '../utils/furigana';
 
 const STATUS_META: Record<CardStatus, { label: string; variant: BadgeVariant }> = {
   new: { label: 'Từ mới', variant: 'primary' },
@@ -161,14 +69,13 @@ export function DeckDetailPage() {
   const { deckId } = useParams<{ deckId: string }>();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const { isSupported, activeKey, notice, speak, cancel } = useSpeech();
 
   const resolvedDeckId = deckId ?? 'sample-1';
   const deck = SAMPLE_DECK_MAP[resolvedDeckId] ?? {
+    ...SAMPLE_DECK_INFO,
+    id: resolvedDeckId,
     title: `Bộ từ mẫu (${resolvedDeckId})`,
-    description: 'Bộ từ vựng tiếng Nhật mẫu dùng để kiểm tra giao diện Giai đoạn 1.',
-    cardCount: 25,
-    masteredCount: 10,
-    dueCount: 8,
   };
 
   const filteredCards = useMemo(() => {
@@ -178,12 +85,13 @@ export function DeckDetailPage() {
       (card) =>
         card.kanji.toLowerCase().includes(query) ||
         card.kana.toLowerCase().includes(query) ||
-        card.meaning.toLowerCase().includes(query) ||
-        card.romaji.toLowerCase().includes(query),
+        card.romaji.toLowerCase().includes(query) ||
+        card.meaning.toLowerCase().includes(query),
     );
   }, [searchQuery]);
 
   const goToStudy = (mode: StudyMode) => {
+    cancel();
     navigate(`/study/${resolvedDeckId}?mode=${mode}`);
   };
 
@@ -198,6 +106,7 @@ export function DeckDetailPage() {
       <div>
         <Link
           to="/"
+          onClick={cancel}
           className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -212,7 +121,7 @@ export function DeckDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary">
                 <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-                {deck.cardCount} từ vựng
+                {SAMPLE_CARDS.length} từ vựng
               </Badge>
               <Badge variant="warning">{deck.dueCount} từ đến hạn</Badge>
               <Badge variant="success">
@@ -277,11 +186,11 @@ export function DeckDetailPage() {
         </div>
       </Card>
 
-      {/* Ô tìm kiếm & Danh sách 3 từ vựng mẫu */}
+      {/* Ô tìm kiếm & Danh sách 10 từ vựng mẫu */}
       <section aria-label="Danh sách từ vựng trong bộ" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Từ vựng mẫu ({filteredCards.length})
+            Danh sách từ vựng ({filteredCards.length}/{SAMPLE_CARDS.length})
           </h2>
 
           <div className="relative w-full sm:max-w-xs">
@@ -293,43 +202,65 @@ export function DeckDetailPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Tìm Kanji, Kana hoặc nghĩa..."
+              placeholder="Tìm Kanji, Kana, Romaji, nghĩa..."
               aria-label="Tìm kiếm từ vựng"
               className="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-4 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
             />
           </div>
         </div>
 
+        {notice && (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{notice}</span>
+          </div>
+        )}
+
         <div className="space-y-3">
           {filteredCards.length === 0 ? (
             <Card className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Không tìm thấy từ vựng phù hợp với từ khóa "{searchQuery}".
+              Không tìm thấy từ vựng phù hợp với từ khóa &ldquo;{searchQuery}&rdquo;.
             </Card>
           ) : (
             filteredCards.map((card) => {
               const statusMeta = STATUS_META[card.srs.status];
-              const primaryTerm = card.kanji || card.kana;
+              const displayWord = card.furigana || card.kana;
+              const speechText = stripFurigana(displayWord);
+              const audioKey = `deck-card-${card.id}`;
 
               return (
                 <Card key={card.id} padding="sm" className="space-y-2.5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="font-jp text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {primaryTerm}
-                      </span>
-                      {card.kanji && (
-                        <span className="font-jp text-sm font-medium text-slate-500 dark:text-slate-400">
-                          {card.kana}
-                        </span>
-                      )}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <FuriganaText
+                        text={displayWord}
+                        showFurigana
+                        className="text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                        rtClassName="text-[0.55em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                      />
+
+                      <AudioButton
+                        rate={1.0}
+                        size="sm"
+                        showLabel={false}
+                        disabled={!isSupported}
+                        isPlaying={activeKey === audioKey}
+                        onPlay={() => speak(speechText, 1.0, audioKey)}
+                        ariaLabel={`Nghe phát âm ${speechText}`}
+                        title={notice ?? `Nghe phát âm ${speechText} (1.0x)`}
+                      />
+
                       {card.hanViet && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold tracking-wide text-slate-600 dark:bg-slate-700/80 dark:text-slate-300">
+                        <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:bg-amber-500/15 dark:text-amber-300">
                           {card.hanViet}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {card.partOfSpeech && (
                         <Badge variant="neutral">{card.partOfSpeech}</Badge>
                       )}
@@ -337,17 +268,28 @@ export function DeckDetailPage() {
                     </div>
                   </div>
 
-                  <p className="text-base font-semibold text-[#4F46E5] dark:text-indigo-300">
-                    {card.meaning}
-                  </p>
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <p className="text-base font-bold text-[#4F46E5] dark:text-indigo-300">
+                      {card.meaning}
+                    </p>
+                    {card.romaji && (
+                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                        {card.romaji}
+                      </span>
+                    )}
+                  </div>
 
                   {card.exampleJp && (
                     <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/70">
-                      <p className="font-jp font-medium text-[#0F172A] dark:text-slate-100">
-                        {card.exampleJp}
-                      </p>
+                      <FuriganaText
+                        text={card.exampleJp}
+                        showFurigana
+                        as="p"
+                        className="font-medium text-[#0F172A] dark:text-slate-100"
+                        rtClassName="text-[0.62em] font-normal text-slate-500 dark:text-slate-400"
+                      />
                       {card.exampleVi && (
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {card.exampleVi}
                         </p>
                       )}

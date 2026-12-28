@@ -27,8 +27,35 @@
     background-color: #0F172A;
     color: #F8FAFC;
   }
+
+  ruby {
+    ruby-position: over;
+    ruby-align: center;
+  }
+
+  rt {
+    font-feature-settings: "ruby";
+    line-height: 1.25;
+  }
 }
 
 .font-jp {
   font-family: var(--font-jp);
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
 }
