@@ -6,7 +6,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Điều hướng di động"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden dark:border-[#334155] dark:bg-[#1E293B]/95"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden dark:border-[#334155] dark:bg-[#1E293B]/95"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-2 px-2">
         <NavLink

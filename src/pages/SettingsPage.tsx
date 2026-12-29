@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { AccountSyncCard } from '../components/auth/AccountSyncCard';
+import { InstallAppCard } from '../components/pwa/InstallAppCard';
 import { SharedDecksSection } from '../components/share/SharedDecksSection';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
@@ -183,6 +184,9 @@ export function SettingsPage() {
 
       {/* Các bộ từ đã chia sẻ (chỉ hiển thị khi đã đăng nhập Cloud) */}
       <SharedDecksSection />
+
+      {/* Cài đặt ứng dụng PWA lên màn hình chính */}
+      <InstallAppCard />
 
       {/* Giao diện Light / Dark Mode */}
       <Card className="space-y-4">
