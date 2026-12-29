@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { AccountSyncCard } from '../components/auth/AccountSyncCard';
+import { SharedDecksSection } from '../components/share/SharedDecksSection';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
@@ -179,6 +180,9 @@ export function SettingsPage() {
 
       {/* Tài khoản & Đồng bộ Cloud */}
       <AccountSyncCard />
+
+      {/* Các bộ từ đã chia sẻ (chỉ hiển thị khi đã đăng nhập Cloud) */}
+      <SharedDecksSection />
 
       {/* Giao diện Light / Dark Mode */}
       <Card className="space-y-4">

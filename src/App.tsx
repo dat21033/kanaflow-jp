@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DeckDetailPage } from './pages/DeckDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SharedDeckPage } from './pages/SharedDeckPage';
 import { StudyPage } from './pages/StudyPage';
 
 export function App() {
@@ -20,6 +21,7 @@ export function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/decks/:deckId" element={<DeckDetailPage />} />
+                <Route path="/share/:shareId" element={<SharedDeckPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
               <Route path="/login" element={<LoginPage />} />

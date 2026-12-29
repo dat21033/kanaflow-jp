@@ -94,3 +94,44 @@ export interface AuthUser {
 export type StorageMode = 'local' | 'cloud';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
+
+/**
+ * Bản chụp nội dung từ vựng thuần để chia sẻ công khai.
+ * Bất biến bảo mật: tuyệt đối không chứa SRS, timestamps hay thông tin riêng tư.
+ */
+export interface SharedCardSnapshot {
+  kanji: string;
+  kana: string;
+  furigana: string;
+  romaji: string;
+  hanViet: string;
+  meaning: string;
+  partOfSpeech: string;
+  exampleJp: string;
+  exampleVi: string;
+  note: string;
+}
+
+export interface SharedDeck {
+  id: string;
+  sourceDeckId: string;
+  ownerUid: string;
+  ownerName: string;
+  title: string;
+  description: string;
+  cardCount: number;
+  cards: SharedCardSnapshot[];
+  /** Epoch milliseconds */
+  createdAt: number;
+  /** Epoch milliseconds */
+  updatedAt: number;
+}
+
+export interface ClonedCardInput extends ImportCardInput {
+  srs: SRSState;
+}
+
+export interface ShareValidationResult {
+  valid: boolean;
+  reason?: string;
+}

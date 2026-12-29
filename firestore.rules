@@ -7,6 +7,31 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    match /sharedDecks/{shareId} {
+      // Ai có đúng shareId đều xem được bản xem trước (kể cả chưa đăng nhập)
+      allow get: if true;
+      // Chỉ chủ sở hữu mới được liệt kê danh sách link của chính mình (chống quét toàn bộ kho)
+      allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      // Chỉ người đã đăng nhập mới tạo/sửa/xóa bản chia sẻ của chính mình
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.cards is list
+        && request.resource.data.cards.size() > 0
+        && request.resource.data.cards.size() <= 500;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.cards is list
+        && request.resource.data.cards.size() > 0
+        && request.resource.data.cards.size() <= 500;
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
     // Mặc định từ chối toàn bộ các đường dẫn khác
     match /{document=**} {
       allow read, write: if false;

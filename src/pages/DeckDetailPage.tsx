@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Share2,
   Sparkles,
   Trash2,
   Upload,
@@ -24,6 +25,7 @@ import { CardEditorModal } from '../components/deck/CardEditorModal';
 import { DeckFormModal } from '../components/deck/DeckFormModal';
 import { ExportModal } from '../components/deck/ExportModal';
 import { ImportModal } from '../components/deck/ImportModal';
+import { ShareDeckModal } from '../components/share/ShareDeckModal';
 import { AudioButton } from '../components/study/AudioButton';
 import { FuriganaText } from '../components/study/FuriganaText';
 import { Badge, type BadgeVariant } from '../components/ui/Badge';
@@ -105,6 +107,7 @@ export function DeckDetailPage() {
   const [deckFormOpen, setDeckFormOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [confirmDeleteDeckOpen, setConfirmDeleteDeckOpen] = useState(false);
   const [isDeletingDeck, setIsDeletingDeck] = useState(false);
 
@@ -364,6 +367,15 @@ export function DeckDetailPage() {
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Xuất file</span>
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShareModalOpen(true)}
+            >
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <span>Chia sẻ</span>
             </Button>
 
             <Button
@@ -723,6 +735,14 @@ export function DeckDetailPage() {
         onClose={() => setExportModalOpen(false)}
         deck={deck}
         cards={cards}
+      />
+
+      <ShareDeckModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        deck={deck}
+        cards={cards}
+        onOpenExport={() => setExportModalOpen(true)}
       />
 
       <ConfirmDialog
