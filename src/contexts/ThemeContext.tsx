@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { storageService } from '../services/storage';
 import type { ThemeMode } from '../types';
+import { useAuth } from './AuthContext';
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -30,9 +31,10 @@ function getFallbackTheme(): ThemeMode {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const { storageVersion } = useAuth();
   const [theme, setThemeState] = useState<ThemeMode>(getFallbackTheme);
 
-  // Đồng bộ theme đã lưu từ storageService ngay khi khởi chạy
+  // Đồng bộ theme đã lưu từ storageService mỗi khi khởi chạy hoặc đổi tài khoản
   useEffect(() => {
     let cancelled = false;
     void storageService.getSettings().then((settings) => {
@@ -43,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [storageVersion]);
 
   useEffect(() => {
     const root = document.documentElement;

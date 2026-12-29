@@ -25,6 +25,8 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../contexts/AuthContext';
+import { SAMPLE_CARDS, SAMPLE_DECK_INFO } from '../data/sampleCards';
 import {
   DEFAULT_USER_SETTINGS,
   DEFAULT_USER_STATS,
@@ -42,6 +44,7 @@ import {
 export function DashboardPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { storageMode, storageVersion } = useAuth();
 
   const [decks, setDecks] = useState<Deck[]>([]);
   const [deckSummaries, setDeckSummaries] = useState<
@@ -57,6 +60,7 @@ export function DashboardPage() {
   const [exportingDeck, setExportingDeck] = useState<Deck | null>(null);
   const [deletingDeck, setDeletingDeck] = useState<Deck | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSeedingSample, setIsSeedingSample] = useState(false);
 
   const loadDashboardData = useCallback(async () => {
     try {
@@ -80,8 +84,9 @@ export function DashboardPage() {
   }, [showToast]);
 
   useEffect(() => {
+    setIsLoading(true);
     void loadDashboardData();
-  }, [loadDashboardData]);
+  }, [loadDashboardData, storageVersion]);
 
   const todayKey = getLocalDateKey();
   const dailyGoal = Math.max(1, settings.dailyGoal);
@@ -185,6 +190,37 @@ export function DashboardPage() {
   const handleImported = async (summary: ImportSummary) => {
     await loadDashboardData();
     navigate(`/decks/${summary.deckId}`);
+  };
+
+  const handleLoadSampleDeck = async () => {
+    setIsSeedingSample(true);
+    try {
+      const newDeck = await storageService.createDeck({
+        title: SAMPLE_DECK_INFO.title,
+        description: SAMPLE_DECK_INFO.description,
+      });
+      await storageService.createCards(
+        newDeck.id,
+        SAMPLE_CARDS.map((card) => ({
+          kanji: card.kanji,
+          kana: card.kana,
+          furigana: card.furigana,
+          romaji: card.romaji,
+          hanViet: card.hanViet,
+          meaning: card.meaning,
+          partOfSpeech: card.partOfSpeech,
+          exampleJp: card.exampleJp,
+          exampleVi: card.exampleVi,
+          note: card.note,
+        })),
+      );
+      await loadDashboardData();
+      showToast('Đã nạp bộ 10 từ vựng mẫu JLPT N5!', 'success');
+    } catch {
+      showToast('Không thể nạp bộ từ mẫu. Vui lòng thử lại.', 'error');
+    } finally {
+      setIsSeedingSample(false);
+    }
   };
 
   return (
@@ -521,6 +557,19 @@ export function DashboardPage() {
                 <FolderPlus className="h-4 w-4" aria-hidden="true" />
                 <span>Tạo bộ trống</span>
               </Button>
+              {storageMode === 'cloud' && (
+                <Button
+                  variant="ghost"
+                  size="md"
+                  disabled={isSeedingSample}
+                  onClick={() => void handleLoadSampleDeck()}
+                >
+                  <Sparkles className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+                  <span>
+                    {isSeedingSample ? 'Đang nạp...' : 'Nạp bộ 10 từ mẫu N5'}
+                  </span>
+                </Button>
+              )}
             </div>
           </Card>
         ) : (

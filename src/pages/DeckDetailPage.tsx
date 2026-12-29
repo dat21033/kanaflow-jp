@@ -31,6 +31,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../contexts/AuthContext';
 import { useSpeech } from '../hooks/useSpeech';
 import { storageService } from '../services/storage';
 import type {
@@ -87,6 +88,7 @@ export function DeckDetailPage() {
   const { deckId } = useParams<{ deckId: string }>();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { storageVersion } = useAuth();
   const { isSupported, activeKey, notice, speak, cancel } = useSpeech();
 
   const [deck, setDeck] = useState<Deck | null>(null);
@@ -139,7 +141,7 @@ export function DeckDetailPage() {
   useEffect(() => {
     setIsLoading(true);
     void loadDeckData();
-  }, [loadDeckData]);
+  }, [loadDeckData, storageVersion]);
 
   const srsStats = useMemo(() => {
     const now = Date.now();

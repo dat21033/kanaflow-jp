@@ -11,9 +11,11 @@ import {
   Target,
   Volume2,
 } from 'lucide-react';
+import { AccountSyncCard } from '../components/auth/AccountSyncCard';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { DEFAULT_USER_SETTINGS, storageService } from '../services/storage';
 import type { ThemeMode, UserSettings } from '../types';
@@ -77,6 +79,7 @@ function ToggleSwitch({
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { showToast } = useToast();
+  const { storageMode, storageVersion } = useAuth();
 
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_USER_SETTINGS);
   const [dailyGoalInput, setDailyGoalInput] = useState<string>(
@@ -87,6 +90,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     let cancelled = false;
+    setIsLoaded(false);
     void storageService.getSettings().then((loaded) => {
       if (!cancelled) {
         setSettings(loaded);
@@ -97,7 +101,7 @@ export function SettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [storageVersion]);
 
   const persistUpdate = async (patch: Partial<UserSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -154,7 +158,7 @@ export function SettingsPage() {
             Cài đặt
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Tùy chỉnh giao diện, nhịp độ học và hiển thị tiếng Nhật theo thói quen của bạn
+            Tùy chỉnh tài khoản, giao diện, nhịp độ học và hiển thị tiếng Nhật theo thói quen của bạn
           </p>
         </div>
         <Badge variant={justSaved ? 'success' : 'neutral'}>
@@ -164,12 +168,17 @@ export function SettingsPage() {
               Đã lưu thay đổi
             </>
           ) : isLoaded ? (
-            'Tự động lưu cục bộ'
+            storageMode === 'cloud'
+              ? 'Tự động đồng bộ Cloud'
+              : 'Tự động lưu cục bộ'
           ) : (
             'Đang tải...'
           )}
         </Badge>
       </div>
+
+      {/* Tài khoản & Đồng bộ Cloud */}
+      <AccountSyncCard />
 
       {/* Giao diện Light / Dark Mode */}
       <Card className="space-y-4">

@@ -83,3 +83,14 @@ export interface ImportDeckPayload {
   description?: string;
   cards: ImportCardInput[];
 }
+
+export interface AuthUser {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+}
+
+export type StorageMode = 'local' | 'cloud';
+
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

@@ -26,6 +26,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../contexts/AuthContext';
 import {
   useKeyboardShortcuts,
   type KeyboardShortcut,
@@ -77,6 +78,7 @@ export function StudyPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { storageVersion } = useAuth();
 
   const isAllDecksSrs = deckId === 'all';
   const mode = parseStudyMode(searchParams.get('mode'), isAllDecksSrs);
@@ -204,7 +206,7 @@ export function StudyPage() {
     return () => {
       cancelled = true;
     };
-  }, [deckId, isAllDecksSrs]);
+  }, [deckId, isAllDecksSrs, storageVersion]);
 
   const totalCards = cards.length;
   const flashcardCurrent = cards[currentIndex] ?? null;
