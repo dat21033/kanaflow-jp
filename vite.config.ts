@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
+      injectRegister: 'script-defer',
       includeAssets: [
         'favicon.svg',
         'apple-touch-icon.png',
