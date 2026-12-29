@@ -67,8 +67,9 @@ export function SyncStatusBadge({
   compactOnMobile = false,
   className,
 }: SyncStatusBadgeProps) {
-  const { syncStatus } = useAuth();
-  const effectiveStatus = status ?? syncStatus;
+  const { syncStatus, isOnline } = useAuth();
+  const effectiveStatus: SyncStatus =
+    status ?? (!isOnline ? 'offline' : syncStatus);
   const meta = STATUS_META[effectiveStatus];
   const Icon = meta.icon;
 

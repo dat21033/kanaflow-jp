@@ -29,6 +29,9 @@ function isPlaceholderValue(value: string): boolean {
     normalized.startsWith('your-') ||
     normalized.startsWith('replace_') ||
     normalized.startsWith('<') ||
+    /^x{3,}$/.test(normalized) ||
+    normalized.startsWith('xxx_') ||
+    normalized.startsWith('xxx-') ||
     normalized === 'changeme' ||
     normalized === 'placeholder'
   );

@@ -711,7 +711,9 @@ export class LocalStorageService implements IStorageService {
   }
 
   async updateSettings(updates: Partial<UserSettings>): Promise<UserSettings> {
-    const current = await this.getSettings();
+    const current = normalizeSettings(
+      readJson<unknown>(STORAGE_KEYS.SETTINGS, null),
+    );
     const merged = normalizeSettings({ ...current, ...updates });
     writeJson(STORAGE_KEYS.SETTINGS, merged);
     writeRawItem(STORAGE_KEYS.THEME, merged.theme);
@@ -725,7 +727,7 @@ export class LocalStorageService implements IStorageService {
   }
 
   async updateStats(updates: Partial<UserStats>): Promise<UserStats> {
-    const current = await this.getStats();
+    const current = normalizeStats(readJson<unknown>(STORAGE_KEYS.STATS, null));
     const merged = normalizeStats({
       ...current,
       ...updates,

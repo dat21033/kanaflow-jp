@@ -70,6 +70,8 @@ export class FirestoreStorageService implements IStorageService {
   private readonly db: Firestore;
   private readonly uid: string;
   private readonly onSyncChange?: FirestoreSyncObserver;
+  private settingsQueue: Promise<unknown> = Promise.resolve();
+  private statsQueue: Promise<unknown> = Promise.resolve();
 
   constructor(
     db: Firestore,
@@ -585,8 +587,13 @@ export class FirestoreStorageService implements IStorageService {
   }
 
   async updateSettings(updates: Partial<UserSettings>): Promise<UserSettings> {
-    const current = await this.getSettings();
-    return this.saveSettings({ ...current, ...updates });
+    const run = async (): Promise<UserSettings> => {
+      const current = await this.getSettings();
+      return this.saveSettings({ ...current, ...updates });
+    };
+    const result = this.settingsQueue.then(run, run);
+    this.settingsQueue = result.catch(() => undefined);
+    return result;
   }
 
   // User Stats
@@ -605,14 +612,19 @@ export class FirestoreStorageService implements IStorageService {
   }
 
   async updateStats(updates: Partial<UserStats>): Promise<UserStats> {
-    const current = await this.getStats();
-    return this.saveStats({
-      ...current,
-      ...updates,
-      history: updates.history
-        ? { ...current.history, ...updates.history }
-        : current.history,
-    });
+    const run = async (): Promise<UserStats> => {
+      const current = await this.getStats();
+      return this.saveStats({
+        ...current,
+        ...updates,
+        history: updates.history
+          ? { ...current.history, ...updates.history }
+          : current.history,
+      });
+    };
+    const result = this.statsQueue.then(run, run);
+    this.statsQueue = result.catch(() => undefined);
+    return result;
   }
 
   // Hỗ trợ Migration (Gộp dữ liệu Cục bộ -> Cloud mà vẫn bảo toàn id, srs, timestamps)
