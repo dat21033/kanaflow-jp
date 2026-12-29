@@ -83,10 +83,21 @@ export function calculateNextSRS(
 
   // grade === 'easy'
   const easeFactor = roundEaseFactor(prevEf + 0.15);
-  const interval =
-    prevReps === 0 || prevInterval === 0
-      ? 4
-      : Math.max(prevInterval + 1, Math.round(prevInterval * prevEf * 1.3));
+  let interval: number;
+  if (prevReps === 0 || prevInterval === 0) {
+    interval = 4;
+  } else if (prevReps === 1) {
+    interval = Math.max(7, Math.round(Math.max(6, prevInterval * prevEf) * 1.3));
+  } else {
+    const goodInterval = Math.max(
+      prevInterval + 1,
+      Math.round(prevInterval * prevEf),
+    );
+    interval = Math.max(
+      goodInterval + 1,
+      Math.round(prevInterval * prevEf * 1.3),
+    );
+  }
 
   return {
     status: interval >= MASTERED_INTERVAL_DAYS ? 'mastered' : 'review',
