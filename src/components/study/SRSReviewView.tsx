@@ -8,7 +8,6 @@ import {
   Flame,
   Home,
   RotateCcw,
-  Sparkles,
   Target,
   Trophy,
 } from 'lucide-react';
@@ -60,6 +59,7 @@ interface GradeButtonConfig {
   hotkey: string;
   label: string;
   buttonClass: string;
+  dotClass: string;
 }
 
 const GRADE_BUTTONS: GradeButtonConfig[] = [
@@ -68,28 +68,32 @@ const GRADE_BUTTONS: GradeButtonConfig[] = [
     hotkey: '1',
     label: 'Quên',
     buttonClass:
-      'bg-[#EF4444] text-white border-b-4 border-[#B91C1C] hover:bg-[#DC2626] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#991B1B]',
+      'border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger)] hover:brightness-95',
+    dotClass: 'bg-[var(--danger)]',
   },
   {
     grade: 'hard',
     hotkey: '2',
     label: 'Khó',
     buttonClass:
-      'bg-[#F59E0B] text-white border-b-4 border-[#B45309] hover:bg-[#D97706] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#92400E]',
+      'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning)] hover:brightness-95',
+    dotClass: 'bg-[var(--warning)]',
   },
   {
     grade: 'good',
     hotkey: '3',
     label: 'Tốt',
     buttonClass:
-      'bg-[#4F46E5] text-white border-b-4 border-[#3730A3] hover:bg-[#4338CA] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#312E81]',
+      'border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info)] hover:brightness-95',
+    dotClass: 'bg-[var(--info)]',
   },
   {
     grade: 'easy',
     hotkey: '4',
     label: 'Dễ',
     buttonClass:
-      'bg-[#22C55E] text-white border-b-4 border-[#15803D] hover:bg-[#16A34A] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#166534]',
+      'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success)] hover:brightness-95',
+    dotClass: 'bg-[var(--success)]',
   },
 ];
 
@@ -353,32 +357,32 @@ export function SRSReviewView({
   if (isEmptyInitial) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="w-full"
       >
-        <Card padding="lg" className="space-y-6 text-center shadow-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-[#22C55E] dark:bg-emerald-500/15">
-            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+        <Card padding="lg" className="space-y-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--success-tint)] text-[var(--success)]">
+            <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
             <Badge variant="success">Không có từ quá hạn</Badge>
-            <h1 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
-              Tuyệt vời! Hiện không có từ nào đến hạn ôn
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+              Hiện không có từ nào đến hạn ôn
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)] sm:text-[15px]">
               {isAllDecksMode
-                ? 'Bạn đã hoàn thành toàn bộ lịch ôn SRS trên tất cả các bộ từ. Hãy học thêm từ mới để mở rộng vốn từ nhé!'
+                ? 'Bạn đã hoàn thành toàn bộ lịch ôn SRS trên tất cả các bộ từ. Hãy học thêm từ mới để mở rộng vốn từ.'
                 : `Tất cả từ đang ôn trong bộ "${deckTitle}" đều chưa đến lịch nhắc tiếp theo.`}
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center">
+          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:justify-center">
             {!isAllDecksMode && hasNewCardsInDeck && onSwitchToGuided && (
               <Button variant="primary" size="lg" onClick={onSwitchToGuided}>
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
+                <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Học bài mới theo lộ trình</span>
               </Button>
             )}
@@ -388,7 +392,7 @@ export function SRSReviewView({
               size="lg"
               onClick={onBack}
             >
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>{isAllDecksMode ? 'Về Trang chủ' : 'Quay về bộ từ'}</span>
             </Button>
           </div>
@@ -410,66 +414,58 @@ export function SRSReviewView({
 
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="w-full space-y-5"
       >
-        <Card padding="lg" className="space-y-6 text-center shadow-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15">
-            <Trophy className="h-8 w-8" aria-hidden="true" />
+        <Card padding="lg" className="space-y-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--warning-tint)] text-[var(--warning)]">
+            <Trophy className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Badge variant="success">Hoàn thành phiên SRS</Badge>
               {newlyMasteredCount > 0 && (
-                <Badge variant="warning">
+                <Badge variant="warning" className="font-mono-num">
                   +{newlyMasteredCount} từ mới Đã thuộc
                 </Badge>
               )}
             </div>
-            <h1 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
-              Xuất sắc! Bạn đã ôn xong toàn bộ từ đến hạn
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+              Đã ôn xong toàn bộ từ đến hạn
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-600 dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
               {isAllDecksMode
                 ? `Bạn đã hoàn thành ${completedKeys.length} thẻ đến hạn trên toàn bộ các bộ từ.`
                 : `Bạn đã hoàn thành ${completedKeys.length} thẻ đến hạn trong bộ "${deckTitle}".`}
             </p>
           </div>
 
-          {/* Số liệu tổng hợp */}
-          <div className="mx-auto grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-red-200/80 bg-red-50/70 px-3 py-3 dark:border-red-500/25 dark:bg-red-500/10">
-              <p className="text-xs font-bold text-red-600 dark:text-red-300">
-                Quên
-              </p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#EF4444]">
+          {/* Số liệu tổng hợp 4 mức đánh giá */}
+          <div className="mx-auto grid max-w-lg grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-tint)] px-3 py-3">
+              <p className="text-xs font-medium text-[var(--danger)]">Quên</p>
+              <p className="font-mono-num mt-0.5 text-xl font-semibold text-[var(--danger)]">
                 {gradeCounts.again}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-3 py-3 dark:border-amber-500/25 dark:bg-amber-500/10">
-              <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
-                Khó
-              </p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#F59E0B]">
+            <div className="rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3 py-3">
+              <p className="text-xs font-medium text-[var(--warning)]">Khó</p>
+              <p className="font-mono-num mt-0.5 text-xl font-semibold text-[var(--warning)]">
                 {gradeCounts.hard}
               </p>
             </div>
-            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-3 dark:border-indigo-500/25 dark:bg-indigo-500/10">
-              <p className="text-xs font-bold text-[#4F46E5] dark:text-indigo-300">
-                Tốt
-              </p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#4F46E5] dark:text-indigo-300">
+            <div className="rounded-[12px] border border-[var(--info-border)] bg-[var(--info-tint)] px-3 py-3">
+              <p className="text-xs font-medium text-[var(--info)]">Tốt</p>
+              <p className="font-mono-num mt-0.5 text-xl font-semibold text-[var(--info)]">
                 {gradeCounts.good}
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-3 dark:border-emerald-500/25 dark:bg-emerald-500/10">
-              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                Dễ
-              </p>
-              <p className="mt-0.5 text-xl font-extrabold tabular-nums text-[#22C55E]">
+            <div className="rounded-[12px] border border-[var(--success-border)] bg-[var(--success-tint)] px-3 py-3">
+              <p className="text-xs font-medium text-[var(--success)]">Dễ</p>
+              <p className="font-mono-num mt-0.5 text-xl font-semibold text-[var(--success)]">
                 {gradeCounts.easy}
               </p>
             </div>
@@ -478,41 +474,38 @@ export function SRSReviewView({
           {/* Streak & Tiến độ mục tiêu ngày */}
           {latestStats && (
             <div className="mx-auto grid max-w-lg grid-cols-1 gap-3 text-left sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-slate-50/90 p-3.5 dark:border-[#334155] dark:bg-slate-800/60">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15">
-                  <Flame className="h-5 w-5 fill-current" aria-hidden="true" />
+              <div className="flex items-center gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--warning-tint)] text-[var(--warning)]">
+                  <Flame className="h-4.5 w-4.5 fill-current" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                    Chuỗi Streak
-                  </p>
-                  <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {latestStats.currentStreak} ngày
+                  <p className="text-xs text-[var(--ink-muted)]">Chuỗi Streak</p>
+                  <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    <span className="font-mono-num">{latestStats.currentStreak}</span> ngày
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-slate-50/90 p-3.5 dark:border-[#334155] dark:bg-slate-800/60">
-                <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                    <Target className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+              <div className="space-y-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 p-3.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                    <Target className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
                     Mục tiêu ngày
                   </span>
                   <span
-                    className={
-                      goalReached
-                        ? 'text-[#22C55E]'
-                        : 'text-[#4F46E5] dark:text-indigo-300'
-                    }
+                    className={cn(
+                      'font-mono-num font-semibold',
+                      goalReached ? 'text-[var(--success)]' : 'text-[var(--accent)]',
+                    )}
                   >
-                    {todayTotal} / {dailyGoal} từ
+                    {todayTotal} / {dailyGoal}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]">
                   <div
                     className={cn(
-                      'h-full rounded-full transition-all duration-300',
-                      goalReached ? 'bg-[#22C55E]' : 'bg-[#4F46E5] dark:bg-indigo-400',
+                      'h-full rounded-full transition-[width] duration-300',
+                      goalReached ? 'bg-[var(--success)]' : 'bg-[var(--accent)]',
                     )}
                     style={{ width: `${goalPercent}%` }}
                   />
@@ -522,10 +515,10 @@ export function SRSReviewView({
           )}
 
           {/* Hành động sau hoàn thành */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center">
+          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:justify-center">
             {!isAllDecksMode && (
               <Button variant="primary" size="lg" onClick={onBack}>
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Quay về bộ từ</span>
               </Button>
             )}
@@ -534,7 +527,7 @@ export function SRSReviewView({
               size="lg"
               onClick={onGoHome}
             >
-              <Home className="h-5 w-5" aria-hidden="true" />
+              <Home className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Về Trang chủ</span>
             </Button>
           </div>
@@ -554,20 +547,24 @@ export function SRSReviewView({
         <div className="flex flex-wrap items-center gap-2">
           {isAllDecksMode && (
             <Badge variant="neutral">
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span className="max-w-[180px] truncate">{activeItem.deckTitle}</span>
             </Badge>
           )}
           {isRequeuedCard && (
             <Badge variant="warning">
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <RotateCcw className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
               Ôn lại
             </Badge>
           )}
         </div>
 
-        <span className="text-xs font-bold tabular-nums text-slate-500 dark:text-slate-400">
-          Còn lại: <strong className="text-[#4F46E5] dark:text-indigo-300">{queue.length}</strong> thẻ
+        <span className="font-mono-num text-xs text-[var(--ink-muted)]">
+          Còn lại{' '}
+          <strong className="font-semibold text-[var(--ink-primary)]">
+            {queue.length}
+          </strong>{' '}
+          thẻ
         </span>
       </div>
 
@@ -575,10 +572,10 @@ export function SRSReviewView({
       <AnimatePresence mode="wait">
         <motion.div
           key={`${activeKey}-${roundCounter}`}
-          initial={{ opacity: 0, x: 18 }}
+          initial={{ opacity: 0, x: 14 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -18 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, x: -14 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="w-full"
         >
           <Flashcard
@@ -606,20 +603,20 @@ export function SRSReviewView({
             fullWidth
             disabled={isSaving}
             onClick={handleFlip}
-            className="py-4 text-base"
+            className="h-12 text-[15px]"
           >
-            <Eye className="h-5 w-5" aria-hidden="true" />
+            <Eye className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Hiện đáp án</span>
-            <span className="hidden rounded-md bg-white/20 px-2 py-0.5 text-xs font-extrabold sm:inline-block">
+            <kbd className="font-mono-num hidden rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-medium sm:inline-block dark:bg-black/15">
               Space
-            </span>
+            </kbd>
           </Button>
         ) : (
           <div className="space-y-2.5">
-            <p className="text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <p className="text-center text-xs text-[var(--ink-muted)]">
               Bạn nhớ từ này ở mức nào?
             </p>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
               {GRADE_BUTTONS.map((btn) => (
                 <button
                   key={btn.grade}
@@ -627,17 +624,17 @@ export function SRSReviewView({
                   disabled={isSaving}
                   onClick={() => void handleGrade(btn.grade)}
                   className={cn(
-                    'flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-3 text-center font-bold select-none transition-all duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:pointer-events-none disabled:opacity-50',
+                    'kf-focus-ring flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border px-3 py-3 text-center select-none transition-[transform,filter,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
                     btn.buttonClass,
                   )}
                 >
-                  <span className="flex items-center gap-1.5 text-sm font-extrabold sm:text-base">
-                    <span className="hidden h-5 w-5 items-center justify-center rounded-md bg-black/20 text-[11px] font-extrabold sm:inline-flex">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold">
+                    <kbd className="font-mono-num hidden h-5 min-w-5 items-center justify-center rounded-md border border-current/20 bg-[var(--bg-surface)]/75 px-1 text-[11px] font-medium sm:inline-flex">
                       {btn.hotkey}
-                    </span>
+                    </kbd>
                     <span>{btn.label}</span>
                   </span>
-                  <span className="text-xs font-semibold text-white/90">
+                  <span className="font-mono-num text-[11px] opacity-80">
                     {intervalPreviews[btn.grade]}
                   </span>
                 </button>

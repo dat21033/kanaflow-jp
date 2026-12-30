@@ -19,23 +19,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#4F46E5] text-white border-b-4 border-[#3730A3] hover:bg-[#4338CA] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#312E81]',
+    'bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_1px_2px_rgba(44,42,38,0.12)] hover:bg-[var(--accent-hover)]',
   success:
-    'bg-[#22C55E] text-white border-b-4 border-[#15803D] hover:bg-[#16A34A] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#166534]',
+    'bg-[var(--success)] text-[var(--accent-ink)] shadow-[0_1px_2px_rgba(44,42,38,0.12)] hover:bg-[var(--success-hover)]',
   danger:
-    'bg-[#EF4444] text-white border-b-4 border-[#B91C1C] hover:bg-[#DC2626] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#991B1B]',
+    'bg-[var(--danger)] text-[#FBFBF8] shadow-[0_1px_2px_rgba(44,42,38,0.12)] hover:bg-[var(--danger-hover)]',
   amber:
-    'bg-[#F59E0B] text-white border-b-4 border-[#B45309] hover:bg-[#D97706] active:border-b-0 active:translate-y-1 active:mb-1 dark:border-[#92400E]',
+    'bg-[var(--warning)] text-[#FBFBF8] dark:text-[#141413] shadow-[0_1px_2px_rgba(44,42,38,0.12)] hover:bg-[var(--warning-hover)]',
   secondary:
-    'bg-white text-[#0F172A] border border-[#E2E8F0] border-b-4 border-b-slate-300 hover:bg-slate-50 active:border-b active:translate-y-[3px] active:mb-[3px] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:border-[#334155] dark:border-b-slate-950 dark:hover:bg-slate-700/80',
+    'bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-strong)] shadow-[0_1px_2px_rgba(44,42,38,0.03)] hover:bg-[var(--bg-subtle)] dark:bg-[var(--bg-elevated)] dark:hover:bg-[#2C2B27]',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-200/70 active:scale-[0.98] dark:text-slate-200 dark:hover:bg-slate-800',
+    'bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3.5 py-2 text-sm rounded-xl gap-1.5',
-  md: 'px-5 py-2.5 text-sm sm:text-base rounded-2xl gap-2',
-  lg: 'px-6 py-3.5 text-base rounded-2xl gap-2.5',
+  sm: 'h-9 px-3.5 text-sm rounded-[10px] gap-1.5',
+  md: 'h-10 px-4.5 text-sm sm:text-[15px] rounded-[10px] gap-2',
+  lg: 'h-11 px-5.5 text-[15px] rounded-[12px] gap-2',
 };
 
 export function Button({
@@ -53,7 +53,7 @@ export function Button({
       type={type}
       disabled={disabled}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center font-bold select-none transition-all duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex cursor-pointer items-center justify-center font-medium select-none transition-[transform,background-color,box-shadow,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-45',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',

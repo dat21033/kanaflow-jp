@@ -245,8 +245,8 @@ export function DeckDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <Card className="h-52 animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
-        <Card className="h-32 animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
+        <div className="h-52 animate-pulse rounded-2xl bg-[var(--bg-subtle)]" />
+        <div className="h-32 animate-pulse rounded-2xl bg-[var(--bg-subtle)]" />
       </div>
     );
   }
@@ -254,25 +254,26 @@ export function DeckDetailPage() {
   if (!deck) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         <Card padding="lg" className="space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-            <BookOpen className="h-7 w-7" aria-hidden="true" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--bg-subtle)] text-[var(--ink-muted)]">
+            <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h1 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
               Không tìm thấy bộ từ vựng
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-[var(--ink-secondary)]">
               Bộ từ này có thể đã bị xóa hoặc đường dẫn không tồn tại.
             </p>
           </div>
           <div className="pt-1">
             <Button variant="primary" size="md" onClick={() => navigate('/')}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Quay lại Trang chủ</span>
             </Button>
           </div>
@@ -283,71 +284,71 @@ export function DeckDetailPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="space-y-6"
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-7"
     >
       {/* Thanh điều hướng quay lại */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/"
           onClick={cancel}
-          className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC]"
+          className="kf-focus-ring kf-hover-subtle inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Quay lại Trang chủ</span>
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          <span>Trang chủ</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setConfirmDeleteDeckOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-500 transition-colors hover:bg-red-50 hover:text-[#EF4444] dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+          className="kf-focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-muted)] transition-colors hover:bg-[var(--danger-tint)] hover:text-[var(--danger)]"
         >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           <span>Xóa bộ từ</span>
         </button>
       </div>
 
-      {/* Header bộ từ, Phân bổ SRS & Nút hành động */}
-      <Card className="space-y-5">
+      {/* Header bộ từ, Phân bổ SRS & Chế độ học */}
+      <Card className="space-y-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary">
-                <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-                {cards.length} từ vựng
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="neutral" className="font-mono-num">
+                <BookMarked className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                {cards.length} từ
               </Badge>
-              <Badge variant="success">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Badge variant="success" className="font-mono-num">
+                <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                 {srsStats.masteredCount} đã thuộc
               </Badge>
               {srsStats.dueCount > 0 && (
-                <Badge variant="warning">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {srsStats.dueCount} đến hạn hôm nay
+                <Badge variant="warning" className="font-mono-num">
+                  <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                  {srsStats.dueCount} đến hạn
                 </Badge>
               )}
             </div>
-            <h1 className="pt-1 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
               {deck.title}
             </h1>
-            <p className="max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
               {deck.description || 'Chưa có mô tả cho bộ từ vựng này.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
-              variant="primary"
+              variant="secondary"
               size="sm"
               onClick={() => {
                 setEditingCard(null);
                 setCardEditorOpen(true);
               }}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Thêm từ lẻ</span>
+              <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+              <span>Thêm từ</span>
             </Button>
 
             <Button
@@ -355,8 +356,8 @@ export function DeckDetailPage() {
               size="sm"
               onClick={() => setImportModalOpen(true)}
             >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Nhập thêm từ</span>
+              <Upload className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>Nhập từ</span>
             </Button>
 
             <Button
@@ -365,8 +366,8 @@ export function DeckDetailPage() {
               onClick={() => setExportModalOpen(true)}
               disabled={cards.length === 0}
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>Xuất file</span>
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>Xuất</span>
             </Button>
 
             <Button
@@ -374,96 +375,96 @@ export function DeckDetailPage() {
               size="sm"
               onClick={() => setShareModalOpen(true)}
             >
-              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <Share2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>Chia sẻ</span>
             </Button>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => setDeckFormOpen(true)}
+              aria-label="Sửa thông tin bộ từ"
+              title="Sửa thông tin bộ từ"
             >
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-              <span>Sửa bộ</span>
+              <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>Sửa</span>
             </Button>
           </div>
         </div>
 
-        {/* Thanh tóm tắt phân bổ trạng thái thẻ */}
+        {/* Thanh phân bổ trạng thái thẻ (Hairline strip, không lồng card) */}
         <div
           aria-label="Phân bổ trạng thái học của bộ từ"
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-5"
+          className="grid grid-cols-2 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 sm:grid-cols-5 sm:divide-x sm:divide-y-0"
         >
-          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
-            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              Mới
-            </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#4F46E5] dark:text-indigo-300">
+          <div className="px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-[var(--ink-muted)]">Mới</p>
+            <p className="font-mono-num mt-0.5 text-lg font-semibold text-[var(--accent)]">
               {srsStats.newCount}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
-            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+          <div className="px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-[var(--ink-muted)]">
               Đang học
             </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#F59E0B]">
+            <p className="font-mono-num mt-0.5 text-lg font-semibold text-[var(--warning)]">
               {srsStats.learningCount}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
-            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+          <div className="px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-[var(--ink-muted)]">
               Đang ôn
             </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-700 dark:text-slate-200">
+            <p className="font-mono-num mt-0.5 text-lg font-semibold text-[var(--ink-primary)]">
               {srsStats.reviewCount}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/80 px-3 py-2.5 dark:border-[#334155] dark:bg-slate-800/60">
-            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+          <div className="px-3.5 py-2.5">
+            <p className="text-[11px] font-medium text-[var(--ink-muted)]">
               Đã thuộc
             </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-[#22C55E]">
+            <p className="font-mono-num mt-0.5 text-lg font-semibold text-[var(--success)]">
               {srsStats.masteredCount}
             </p>
           </div>
-          <div className="col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2.5 sm:col-span-1 dark:border-amber-500/30 dark:bg-amber-500/10">
-            <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+          <div className="col-span-2 bg-[var(--warning-tint)]/65 px-3.5 py-2.5 sm:col-span-1">
+            <p className="text-[11px] font-medium text-[var(--warning)]">
               Đến hạn hôm nay
             </p>
-            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-amber-700 dark:text-amber-300">
+            <p className="font-mono-num mt-0.5 text-lg font-semibold text-[var(--warning)]">
               {srsStats.dueCount}
             </p>
           </div>
         </div>
 
-        {/* Cụm 5 nút chế độ học với số liệu sống */}
-        <div className="space-y-3 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+        {/* Cụm chế độ học (Single dominant CTA + 4 chế độ phụ tinh gọn) */}
+        <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
           <button
             type="button"
             onClick={() => goToStudy('guided')}
-            className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border-b-4 border-[#3730A3] bg-[#4F46E5] px-5 py-4 text-left text-white transition-all duration-100 hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:mb-1 active:translate-y-1 active:border-b-0 sm:px-6 dark:border-[#312E81]"
+            className="kf-focus-ring flex w-full cursor-pointer items-center justify-between gap-4 rounded-[14px] bg-[var(--accent)] px-5 py-4 text-left text-[var(--accent-ink)] shadow-[0_1px_2px_rgba(44,42,38,0.12)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--accent-hover)] active:scale-[0.99] sm:px-6"
           >
-            <span className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
+            <span className="flex items-center gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/14 dark:bg-black/14">
+                <Sparkles className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-base font-extrabold">
+                <span className="font-display block text-[15px] font-semibold sm:text-base">
                   Học bài mới theo lộ trình
                 </span>
-                <span className="block text-xs font-medium text-indigo-100">
+                <span className="block text-xs opacity-85">
                   Flashcard → Trắc nghiệm → Gõ từ theo từng cụm 5–7 từ
                 </span>
               </span>
             </span>
-            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
+            <span className="font-mono-num shrink-0 rounded-full bg-white/15 px-3 py-1 text-xs font-medium dark:bg-black/15">
               {srsStats.newCount > 0
                 ? `${srsStats.newCount} từ mới`
                 : 'Đã học hết'}
             </span>
           </button>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {SECONDARY_MODES.map(({ mode, label, description, icon: Icon }) => {
               const isSrsBtn = mode === 'srs';
               const hasDue = isSrsBtn && srsStats.dueCount > 0;
@@ -474,39 +475,41 @@ export function DeckDetailPage() {
                   type="button"
                   onClick={() => goToStudy(mode)}
                   className={cn(
-                    'flex cursor-pointer flex-col items-start justify-start gap-1.5 rounded-2xl border border-b-4 px-4 py-3.5 text-left transition-all duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:mb-[3px] active:translate-y-[3px] active:border-b',
+                    'kf-focus-ring flex cursor-pointer flex-col items-start justify-start gap-2 rounded-[14px] border px-4 py-3.5 text-left transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985]',
                     hasDue
-                      ? 'border-amber-300 border-b-amber-500 bg-amber-50/70 hover:bg-amber-50 dark:border-amber-500/40 dark:border-b-amber-600 dark:bg-amber-500/10 dark:hover:bg-amber-500/15'
-                      : 'border-[#E2E8F0] border-b-slate-300 bg-white hover:bg-slate-50 dark:border-[#334155] dark:border-b-slate-950 dark:bg-[#1E293B] dark:hover:bg-slate-700/80',
+                      ? 'border-[var(--warning-border)] bg-[var(--warning-tint)]/75 hover:bg-[var(--warning-tint)]'
+                      : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]',
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-xl',
+                        'flex h-8 w-8 items-center justify-center rounded-[8px]',
                         hasDue
-                          ? 'bg-amber-100 text-[#F59E0B] dark:bg-amber-500/20'
-                          : 'bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400',
+                          ? 'bg-[var(--bg-surface)]/80 text-[var(--warning)]'
+                          : 'bg-[var(--accent-tint)] text-[var(--accent)]',
                       )}
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
 
                     {isSrsBtn && (
                       <Badge
                         variant={hasDue ? 'warning' : 'neutral'}
-                        className="px-2 py-0.5 text-[11px]"
+                        className="font-mono-num px-2 py-0.5 text-[11px]"
                       >
-                        {srsStats.dueCount} đến hạn
+                        {srsStats.dueCount}
                       </Badge>
                     )}
                   </div>
-                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {label}
-                  </span>
-                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                    {description}
-                  </span>
+                  <div className="space-y-0.5">
+                    <span className="font-display block text-sm font-semibold text-[var(--ink-primary)]">
+                      {label}
+                    </span>
+                    <span className="block text-xs text-[var(--ink-muted)]">
+                      {description}
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -517,14 +520,18 @@ export function DeckDetailPage() {
       {/* Ô tìm kiếm & Danh sách từ vựng */}
       <section aria-label="Danh sách từ vựng trong bộ" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Danh sách từ vựng ({filteredCards.length}/{cards.length})
+          <h2 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+            Danh sách từ vựng{' '}
+            <span className="font-mono-num text-sm font-normal text-[var(--ink-muted)]">
+              ({filteredCards.length}/{cards.length})
+            </span>
           </h2>
 
           {cards.length > 0 && (
             <div className="relative w-full sm:max-w-xs">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
               <input
@@ -533,7 +540,7 @@ export function DeckDetailPage() {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Tìm Kanji, Kana, Romaji, nghĩa..."
                 aria-label="Tìm kiếm từ vựng"
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-4 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+                className="kf-input py-2 pr-3.5 pl-10 text-sm"
               />
             </div>
           )}
@@ -542,9 +549,9 @@ export function DeckDetailPage() {
         {notice && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+            className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
           >
-            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{notice}</span>
           </div>
         )}
@@ -552,9 +559,9 @@ export function DeckDetailPage() {
         <div className="space-y-3">
           {cards.length === 0 ? (
             <Card className="space-y-4 py-10 text-center">
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[var(--ink-secondary)]">
                 Bộ từ này chưa có thẻ từ vựng nào. Hãy thêm từ lẻ hoặc nhập hàng
-                loạt từ Gemini / JSON / CSV!
+                loạt từ Gemini / JSON / CSV.
               </p>
               <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
                 <Button
@@ -565,7 +572,7 @@ export function DeckDetailPage() {
                     setCardEditorOpen(true);
                   }}
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                   <span>Thêm từ lẻ</span>
                 </Button>
                 <Button
@@ -573,13 +580,13 @@ export function DeckDetailPage() {
                   size="sm"
                   onClick={() => setImportModalOpen(true)}
                 >
-                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <Upload className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Nhập từ vựng</span>
                 </Button>
               </div>
             </Card>
           ) : filteredCards.length === 0 ? (
-            <Card className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <Card className="py-8 text-center text-sm text-[var(--ink-secondary)]">
               Không tìm thấy từ vựng phù hợp với từ khóa &ldquo;{searchQuery}
               &rdquo;.
             </Card>
@@ -593,14 +600,14 @@ export function DeckDetailPage() {
               const audioKey = `deck-card-${card.id}`;
 
               return (
-                <Card key={card.id} padding="sm" className="space-y-2.5">
+                <Card key={card.id} padding="sm" className="group space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                       <FuriganaText
                         text={displayWord}
                         showFurigana
-                        className="text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                        rtClassName="text-[0.55em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                        className="text-xl font-medium text-[var(--ink-primary)]"
+                        rtClassName="text-[0.52em] font-normal text-[var(--accent)]"
                       />
 
                       <AudioButton
@@ -615,9 +622,9 @@ export function DeckDetailPage() {
                       />
 
                       {card.hanViet && (
-                        <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:bg-amber-500/15 dark:text-amber-300">
+                        <Badge variant="warning" className="tracking-wider uppercase">
                           {card.hanViet}
-                        </span>
+                        </Badge>
                       )}
                     </div>
 
@@ -629,37 +636,39 @@ export function DeckDetailPage() {
                         {statusMeta.label}
                       </Badge>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingCard(card);
-                          setCardEditorOpen(true);
-                        }}
-                        aria-label={`Sửa thẻ ${card.kanji || card.kana}`}
-                        title="Sửa thẻ"
-                        className="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#4F46E5] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingCard(card)}
-                        aria-label={`Xóa thẻ ${card.kanji || card.kana}`}
-                        title="Xóa thẻ"
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-[#EF4444] dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      <div className="kf-hover-deck-actions ml-0.5 flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCard(card);
+                            setCardEditorOpen(true);
+                          }}
+                          aria-label={`Sửa thẻ ${card.kanji || card.kana}`}
+                          title="Sửa thẻ"
+                          className="kf-focus-ring kf-hover-subtle flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingCard(card)}
+                          aria-label={`Xóa thẻ ${card.kanji || card.kana}`}
+                          title="Xóa thẻ"
+                          className="kf-focus-ring flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--danger-tint)] hover:text-[var(--danger)]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                      <p className="text-base font-bold text-[#4F46E5] dark:text-indigo-300">
+                      <p className="text-[15px] font-semibold text-[var(--accent)]">
                         {card.meaning}
                       </p>
                       {card.romaji && (
-                        <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                        <span className="font-mono-num text-xs text-[var(--ink-muted)]">
                           {card.romaji}
                         </span>
                       )}
@@ -667,28 +676,28 @@ export function DeckDetailPage() {
 
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1 text-xs font-semibold',
+                        'font-mono-num inline-flex items-center gap-1 text-xs',
                         cardIsDue
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-slate-400 dark:text-slate-500',
+                          ? 'font-medium text-[var(--warning)]'
+                          : 'text-[var(--ink-muted)]',
                       )}
                     >
-                      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <CalendarClock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>{nextReviewLabel}</span>
                     </span>
                   </div>
 
                   {card.exampleJp && (
-                    <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/70">
+                    <div className="rounded-[10px] border-l-2 border-[var(--accent)]/35 bg-[var(--bg-subtle)]/75 py-2.5 pr-3.5 pl-3.5 text-sm">
                       <FuriganaText
                         text={card.exampleJp}
                         showFurigana
                         as="p"
-                        className="font-medium text-[#0F172A] dark:text-slate-100"
-                        rtClassName="text-[0.62em] font-normal text-slate-500 dark:text-slate-400"
+                        className="font-normal text-[var(--ink-primary)]"
+                        rtClassName="text-[0.58em] font-normal text-[var(--ink-muted)]"
                       />
                       {card.exampleVi && (
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                           {card.exampleVi}
                         </p>
                       )}

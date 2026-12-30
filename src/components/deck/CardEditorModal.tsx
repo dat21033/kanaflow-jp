@@ -39,8 +39,7 @@ const PART_OF_SPEECH_SUGGESTIONS = [
   'Thán từ',
 ];
 
-const INPUT_CLASS =
-  'w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
+const INPUT_CLASS = 'kf-input px-3.5 py-2.5 text-sm';
 
 export function CardEditorModal({
   isOpen,
@@ -208,9 +207,9 @@ export function CardEditorModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="card-kanji"
-                className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-sm font-medium text-[var(--ink-primary)]"
               >
-                Kanji <span className="text-xs font-normal text-slate-400">(để trống nếu thuần Kana)</span>
+                Kanji <span className="text-xs font-normal text-[var(--ink-muted)]">(để trống nếu thuần Kana)</span>
               </label>
               <input
                 id="card-kanji"
@@ -225,9 +224,9 @@ export function CardEditorModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="card-kana"
-                className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-sm font-medium text-[var(--ink-primary)]"
               >
-                Kana <span className="text-[#EF4444]">*</span>
+                Kana <span className="text-[var(--danger)]">*</span>
               </label>
               <input
                 id="card-kana"
@@ -245,9 +244,9 @@ export function CardEditorModal({
           <div className="space-y-2">
             <label
               htmlFor="card-furigana"
-              className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="block text-sm font-medium text-[var(--ink-primary)]"
             >
-              Furigana <span className="text-xs font-normal text-slate-400">(tự dùng Kanji/Kana nếu bỏ trống)</span>
+              Furigana <span className="text-xs font-normal text-[var(--ink-muted)]">(tự dùng Kanji/Kana nếu bỏ trống)</span>
             </label>
             <input
               id="card-furigana"
@@ -259,15 +258,15 @@ export function CardEditorModal({
             />
 
             {wordPreviewText && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2 dark:border-indigo-500/20 dark:bg-indigo-500/10">
-                <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3.5 py-2">
+                <span className="text-xs font-medium text-[var(--accent)]">
                   Xem trước Furigana:
                 </span>
                 <FuriganaText
                   text={wordPreviewText}
                   showFurigana
-                  className="text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                  rtClassName="text-[0.52em] font-medium text-indigo-600 dark:text-indigo-300"
+                  className="text-xl font-medium text-[var(--ink-primary)]"
+                  rtClassName="text-[0.5em] font-normal text-[var(--accent)]"
                 />
               </div>
             )}
@@ -277,9 +276,9 @@ export function CardEditorModal({
           <div className="space-y-1.5">
             <label
               htmlFor="card-meaning"
-              className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="block text-sm font-medium text-[var(--ink-primary)]"
             >
-              Nghĩa tiếng Việt <span className="text-[#EF4444]">*</span>
+              Nghĩa tiếng Việt <span className="text-[var(--danger)]">*</span>
             </label>
             <input
               id="card-meaning"
@@ -297,7 +296,7 @@ export function CardEditorModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="card-romaji"
-                className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-sm font-medium text-[var(--ink-primary)]"
               >
                 Romaji
               </label>
@@ -307,14 +306,14 @@ export function CardEditorModal({
                 value={form.romaji}
                 onChange={(event) => updateField('romaji', event.target.value)}
                 placeholder="taberu"
-                className={INPUT_CLASS}
+                className={`${INPUT_CLASS} font-mono-num`}
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="card-hanviet"
-                className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-sm font-medium text-[var(--ink-primary)]"
               >
                 Âm Hán Việt
               </label>
@@ -331,7 +330,7 @@ export function CardEditorModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="card-pos"
-                className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-sm font-medium text-[var(--ink-primary)]"
               >
                 Loại từ
               </label>
@@ -358,7 +357,7 @@ export function CardEditorModal({
           <div className="space-y-2">
             <label
               htmlFor="card-example-jp"
-              className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="block text-sm font-medium text-[var(--ink-primary)]"
             >
               Câu ví dụ tiếng Nhật
             </label>
@@ -372,16 +371,16 @@ export function CardEditorModal({
             />
 
             {form.exampleJp.trim() && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-slate-700 dark:bg-slate-800/70">
-                <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="rounded-[10px] border-l-2 border-[var(--accent)]/40 bg-[var(--bg-subtle)]/80 px-3.5 py-2">
+                <span className="block text-[11px] font-medium text-[var(--ink-muted)]">
                   Xem trước câu ví dụ:
                 </span>
                 <FuriganaText
                   text={form.exampleJp.trim()}
                   showFurigana
                   as="p"
-                  className="mt-0.5 text-sm font-medium text-[#0F172A] dark:text-slate-100"
-                  rtClassName="text-[0.6em] font-normal text-slate-500 dark:text-slate-400"
+                  className="mt-0.5 text-sm text-[var(--ink-primary)]"
+                  rtClassName="text-[0.58em] font-normal text-[var(--ink-muted)]"
                 />
               </div>
             )}
@@ -391,7 +390,7 @@ export function CardEditorModal({
           <div className="space-y-1.5">
             <label
               htmlFor="card-example-vi"
-              className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="block text-sm font-medium text-[var(--ink-primary)]"
             >
               Dịch nghĩa câu ví dụ
             </label>
@@ -409,7 +408,7 @@ export function CardEditorModal({
           <div className="space-y-1.5">
             <label
               htmlFor="card-note"
-              className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="block text-sm font-medium text-[var(--ink-primary)]"
             >
               Ghi chú / Mẹo nhớ
             </label>
@@ -426,7 +425,7 @@ export function CardEditorModal({
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#EF4444] dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+              className="rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-tint)] px-3.5 py-2 text-xs font-medium text-[var(--danger)]"
             >
               {error}
             </p>

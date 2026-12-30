@@ -70,37 +70,37 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => {
               if (closeOnBackdrop) onClose();
             }}
             aria-hidden="true"
-            className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[var(--bg-backdrop)] backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={{ opacity: 0, y: 12, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-xl sm:max-h-[88dvh] sm:rounded-2xl dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F8FAFC]',
+              'surface-popover relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl sm:max-h-[88dvh] sm:rounded-2xl',
               sizeClasses[size],
             )}
           >
             {/* Header */}
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:px-6 dark:border-[#334155]">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6">
               <div className="min-w-0 space-y-0.5">
                 <h2
                   id={titleId}
-                  className="text-lg font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]"
+                  className="font-display text-lg font-semibold text-[var(--ink-primary)]"
                 >
                   {title}
                 </h2>
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-xs text-slate-500 sm:text-sm dark:text-slate-400"
+                    className="text-xs text-[var(--ink-secondary)] sm:text-sm"
                   >
                     {description}
                   </p>
@@ -111,9 +111,9 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng hộp thoại"
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="kf-focus-ring kf-hover-subtle flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-primary)] active:scale-[0.96]"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -124,7 +124,7 @@ export function Modal({
 
             {/* Footer */}
             {footer && (
-              <div className="shrink-0 border-t border-[#E2E8F0] bg-slate-50/80 px-5 py-3.5 sm:px-6 dark:border-[#334155] dark:bg-slate-900/40">
+              <div className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 px-5 py-3.5 sm:px-6">
                 {footer}
               </div>
             )}

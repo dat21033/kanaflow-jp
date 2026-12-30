@@ -91,7 +91,7 @@ export function ShortcutHelpModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Phím tắt bàn phím"
-      description="Thao tác học nhanh trên máy tính mà không cần dùng chuột."
+      description="Thao tác học nhanh trên máy tính mà không cần rời bàn phím."
       size="md"
     >
       <div className="space-y-5">
@@ -101,27 +101,24 @@ export function ShortcutHelpModal({
           return (
             <section key={section.id} className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-extrabold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                <h3 className="text-[11px] font-semibold tracking-[0.06em] text-[var(--ink-muted)] uppercase">
                   {section.title}
                 </h3>
                 {isActiveSection && <Badge variant="primary">Đang dùng</Badge>}
               </div>
 
-              <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-slate-50/70 dark:divide-[#334155] dark:border-[#334155] dark:bg-slate-800/50">
+              <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
                 {section.items.map((item) => (
                   <div
                     key={item.description}
                     className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
                   >
-                    <span className="text-slate-700 dark:text-slate-200">
+                    <span className="text-[var(--ink-secondary)]">
                       {item.description}
                     </span>
                     <div className="flex shrink-0 items-center gap-1">
                       {item.keys.map((keyLabel) => (
-                        <kbd
-                          key={keyLabel}
-                          className="inline-flex min-w-7 items-center justify-center rounded-lg border border-slate-300 border-b-2 bg-white px-2 py-0.5 text-xs font-extrabold text-slate-700 shadow-2xs dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-                        >
+                        <kbd key={keyLabel} className="kf-kbd">
                           {keyLabel}
                         </kbd>
                       ))}
@@ -133,8 +130,8 @@ export function ShortcutHelpModal({
           );
         })}
 
-        <div className="flex items-start gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-[12px] border border-[var(--accent-border)] bg-[var(--accent-tint)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--accent)]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>
             Khi con trỏ đang nằm trong ô nhập liệu, mọi phím tắt chữ cái đơn
             (R, S, F, O, E, 1–4, Space) tự động tắt để không xung đột với việc

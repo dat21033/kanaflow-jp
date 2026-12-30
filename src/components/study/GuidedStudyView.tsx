@@ -378,34 +378,34 @@ export function GuidedStudyView({
   if (stage !== 'completed' && batchCards.length === 0) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="w-full"
       >
-        <Card padding="lg" className="space-y-6 text-center shadow-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-[#22C55E] dark:bg-emerald-500/15">
-            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+        <Card padding="lg" className="space-y-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--success-tint)] text-[var(--success)]">
+            <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
             <Badge variant="success">Đã học hết từ mới</Badge>
-            <h1 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
-              Bạn đã học hết toàn bộ từ mới trong bộ này!
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+              Bạn đã học hết toàn bộ từ mới trong bộ này
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)] sm:text-[15px]">
               Tất cả thẻ trong bộ &ldquo;{deckTitle}&rdquo; đã vào lịch ôn SRS
-              hoặc đã thuộc. Bạn có thể chuyển sang Ôn SRS để củng cố trí nhớ!
+              hoặc đã thuộc. Bạn có thể chuyển sang Ôn SRS để củng cố trí nhớ.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center">
+          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:justify-center">
             <Button variant="primary" size="lg" onClick={onSwitchToSRS}>
-              <Clock className="h-5 w-5" aria-hidden="true" />
+              <Clock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Ôn SRS ngay</span>
             </Button>
             <Button variant="secondary" size="lg" onClick={onBackToDeck}>
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Quay về bộ từ</span>
             </Button>
           </div>
@@ -428,28 +428,32 @@ export function GuidedStudyView({
 
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="w-full space-y-5"
       >
-        <Card padding="lg" className="space-y-6 text-center shadow-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15">
-            <Trophy className="h-8 w-8" aria-hidden="true" />
+        <Card padding="lg" className="space-y-6 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--warning-tint)] text-[var(--warning)]">
+            <Trophy className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Badge variant="success">Hoàn thành cả 3 chặng</Badge>
               <Badge variant="primary">
-                <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                <CalendarClock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Hẹn ôn vào ngày mai
               </Badge>
             </div>
-            <h1 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
-              Tuyệt vời! Đã tốt nghiệp {graduatedCards.length} từ mới
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+              Đã tốt nghiệp{' '}
+              <span className="font-mono-num text-[var(--accent)]">
+                {graduatedCards.length}
+              </span>{' '}
+              từ mới
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-600 dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
               Các từ dưới đây đã chuyển vào lịch nhắc ôn SRS (sau 1 ngày) để giúp
               bạn ghi nhớ lâu dài.
             </p>
@@ -458,41 +462,38 @@ export function GuidedStudyView({
           {/* Streak & Tiến độ mục tiêu ngày */}
           {latestStats && (
             <div className="mx-auto grid max-w-lg grid-cols-1 gap-3 text-left sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-slate-50/90 p-3.5 dark:border-[#334155] dark:bg-slate-800/60">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15">
-                  <Flame className="h-5 w-5 fill-current" aria-hidden="true" />
+              <div className="flex items-center gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--warning-tint)] text-[var(--warning)]">
+                  <Flame className="h-4.5 w-4.5 fill-current" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                    Chuỗi Streak
-                  </p>
-                  <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {latestStats.currentStreak} ngày
+                  <p className="text-xs text-[var(--ink-muted)]">Chuỗi Streak</p>
+                  <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    <span className="font-mono-num">{latestStats.currentStreak}</span> ngày
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-slate-50/90 p-3.5 dark:border-[#334155] dark:bg-slate-800/60">
-                <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                    <Target className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+              <div className="space-y-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 p-3.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                    <Target className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
                     Mục tiêu ngày
                   </span>
                   <span
-                    className={
-                      goalReached
-                        ? 'text-[#22C55E]'
-                        : 'text-[#4F46E5] dark:text-indigo-300'
-                    }
+                    className={cn(
+                      'font-mono-num font-semibold',
+                      goalReached ? 'text-[var(--success)]' : 'text-[var(--accent)]',
+                    )}
                   >
-                    {todayTotal} / {dailyGoal} từ
+                    {todayTotal} / {dailyGoal}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]">
                   <div
                     className={cn(
-                      'h-full rounded-full transition-all duration-300',
-                      goalReached ? 'bg-[#22C55E]' : 'bg-[#4F46E5] dark:bg-indigo-400',
+                      'h-full rounded-full transition-[width] duration-300',
+                      goalReached ? 'bg-[var(--success)]' : 'bg-[var(--accent)]',
                     )}
                     style={{ width: `${goalPercent}%` }}
                   />
@@ -502,36 +503,39 @@ export function GuidedStudyView({
           )}
 
           {/* Nút hành động */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center">
+          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:justify-center">
             {nextBatchCount > 0 ? (
               <Button variant="primary" size="lg" onClick={handleStartNextBatch}>
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
-                <span>Học tiếp cụm {nextBatchCount} từ mới tiếp theo</span>
+                <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Học tiếp cụm {nextBatchCount} từ mới</span>
               </Button>
             ) : (
               <Button variant="primary" size="lg" onClick={onSwitchToSRS}>
-                <Clock className="h-5 w-5" aria-hidden="true" />
+                <Clock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Chuyển sang Ôn SRS</span>
               </Button>
             )}
 
             <Button variant="secondary" size="lg" onClick={onBackToDeck}>
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Quay về bộ từ</span>
             </Button>
           </div>
         </Card>
 
         {/* Danh sách các từ vừa tốt nghiệp vào lịch SRS */}
-        <Card padding="md" className="space-y-3 shadow-sm">
+        <Card padding="md" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Các từ vừa vào lịch SRS ({graduatedCards.length})
+            <h2 className="font-display text-base font-semibold text-[var(--ink-primary)]">
+              Các từ vừa vào lịch SRS{' '}
+              <span className="font-mono-num text-sm font-normal text-[var(--ink-muted)]">
+                ({graduatedCards.length})
+              </span>
             </h2>
             <Badge variant="success">Ôn sau 1 ngày</Badge>
           </div>
 
-          <ul className="divide-y divide-[#E2E8F0] dark:divide-[#334155]">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {graduatedCards.map((card) => {
               const displayWord = card.furigana || card.kanji || card.kana;
               const normalKey = `word-normal-${card.id}`;
@@ -545,16 +549,16 @@ export function GuidedStudyView({
                       <FuriganaText
                         text={displayWord}
                         showFurigana={showFurigana}
-                        className="text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                        rtClassName="text-[0.58em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                        className="text-lg font-medium text-[var(--ink-primary)]"
+                        rtClassName="text-[0.55em] font-normal text-[var(--accent)]"
                       />
                       {card.kanji && (
-                        <span className="font-jp text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <span className="font-jp text-xs text-[var(--ink-muted)]">
                           {card.kana}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-sm font-semibold text-[#4F46E5] dark:text-indigo-300">
+                    <p className="truncate text-sm font-medium text-[var(--accent)]">
                       {card.meaning}
                     </p>
                   </div>
@@ -585,7 +589,7 @@ export function GuidedStudyView({
       {/* Thanh chỉ báo tiến trình 3 chặng */}
       <nav
         aria-label="Lộ trình 3 chặng học từ mới"
-        className="grid grid-cols-3 gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-2xs dark:border-[#334155] dark:bg-[#1E293B]"
+        className="surface-card grid grid-cols-3 gap-1.5 rounded-[14px] p-1.5"
       >
         {STAGE_STEPS.map((step) => {
           const isDone = currentStageOrder > step.stepNumber;
@@ -597,47 +601,32 @@ export function GuidedStudyView({
               key={step.id}
               aria-current={isActive ? 'step' : undefined}
               className={cn(
-                'flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-center transition-colors sm:justify-start sm:px-3',
-                isActive &&
-                  'bg-[#4F46E5] text-white shadow-xs dark:bg-indigo-500',
-                isDone &&
-                  'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-                !isActive &&
-                  !isDone &&
-                  'text-slate-400 dark:text-slate-500',
+                'flex items-center justify-center gap-2 rounded-[10px] px-2 py-2 text-center transition-colors sm:justify-start sm:px-3',
+                isActive && 'bg-[var(--accent-tint)] text-[var(--accent)]',
+                isDone && 'bg-[var(--success-tint)]/75 text-[var(--success)]',
+                !isActive && !isDone && 'text-[var(--ink-muted)]',
               )}
             >
               <span
                 className={cn(
-                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold',
-                  isActive && 'bg-white/20 text-white',
-                  isDone && 'bg-[#22C55E] text-white',
-                  !isActive &&
-                    !isDone &&
-                    'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
+                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] text-xs font-medium',
+                  isActive && 'bg-[var(--accent)] text-[var(--accent-ink)]',
+                  isDone && 'bg-[var(--success)] text-[var(--accent-ink)]',
+                  !isActive && !isDone && 'bg-[var(--bg-subtle)] text-[var(--ink-muted)]',
                 )}
               >
                 {isDone ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <StepIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <StepIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </span>
 
               <div className="min-w-0 text-left">
-                <span className="block truncate text-[11px] font-extrabold leading-tight sm:text-xs">
+                <span className="block truncate text-[11px] font-semibold leading-tight sm:text-xs">
                   {step.stepNumber}. {step.label}
                 </span>
-                <span
-                  className={cn(
-                    'hidden truncate text-[10px] font-semibold sm:block',
-                    isActive
-                      ? 'text-indigo-100'
-                      : isDone
-                        ? 'text-emerald-600/90 dark:text-emerald-300/80'
-                        : 'text-slate-400 dark:text-slate-500',
-                  )}
-                >
+                <span className="hidden truncate text-[10px] opacity-75 sm:block">
                   {step.shortLabel}
                 </span>
               </div>
@@ -650,10 +639,10 @@ export function GuidedStudyView({
       {stage === 'flashcard' && stage1Card && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge variant="primary">
-              Chặng 1/3 · Làm quen ({stage1Index + 1}/{batchCards.length} từ)
+            <Badge variant="primary" className="font-mono-num">
+              Chặng 1/3 · Làm quen ({stage1Index + 1}/{batchCards.length})
             </Badge>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="font-mono-num text-xs text-[var(--ink-muted)]">
               Cụm {batchCards.length} từ mới
             </span>
           </div>
@@ -661,10 +650,10 @@ export function GuidedStudyView({
           <AnimatePresence mode="wait">
             <motion.div
               key={`${stage1Card.id}-${batchRound}`}
-              initial={{ opacity: 0, x: 18 }}
+              initial={{ opacity: 0, x: 14 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -18 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
               <Flashcard
                 card={stage1Card}
@@ -692,53 +681,53 @@ export function GuidedStudyView({
                   disabled={stage1Index === 0}
                   onClick={handleStage1Prev}
                 >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Thẻ trước</span>
                 </Button>
                 <Button variant="secondary" size="md" onClick={handleStage1Flip}>
-                  <RotateCw className="h-4 w-4" aria-hidden="true" />
+                  <RotateCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Lật thẻ</span>
                 </Button>
               </div>
               <Button
-                variant="success"
+                variant="primary"
                 size="lg"
                 fullWidth
                 onClick={handleStage1Next}
               >
                 <span>Chuyển sang Chặng 2: Trắc nghiệm</span>
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                <ArrowRight className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </div>
           ) : (
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] gap-2 pt-1 sm:grid-cols-3 sm:gap-3">
               <Button
                 variant="secondary"
-                size="sm"
+                size="md"
                 disabled={stage1Index === 0}
                 onClick={handleStage1Prev}
-                className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+                className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
               >
-                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Thẻ trước</span>
               </Button>
               <Button
                 variant="primary"
-                size="sm"
+                size="md"
                 onClick={handleStage1Flip}
-                className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+                className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
               >
-                <RotateCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <RotateCw className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Lật thẻ</span>
               </Button>
               <Button
                 variant="secondary"
-                size="sm"
+                size="md"
                 onClick={handleStage1Next}
-                className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+                className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
               >
-                <span>Thẻ tiếp theo</span>
-                <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Tiếp theo</span>
+                <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </div>
           )}

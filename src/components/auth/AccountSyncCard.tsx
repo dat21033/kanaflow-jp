@@ -37,12 +37,13 @@ export function AccountSyncCard() {
     <>
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Cloud
-              className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400"
+              className="h-4.5 w-4.5 text-[var(--accent)]"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
-            <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h2 className="font-display text-base font-semibold text-[var(--ink-primary)]">
               Tài khoản & Đồng bộ Cloud
             </h2>
           </div>
@@ -51,27 +52,27 @@ export function AccountSyncCard() {
 
         {user ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-slate-50/75 p-4 dark:border-[#334155] dark:bg-slate-800/50">
+            <div className="flex flex-wrap items-center gap-3.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 p-4">
               {user.photoURL && !avatarError ? (
                 <img
                   src={user.photoURL}
                   alt={user.displayName ?? 'Ảnh đại diện'}
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
-                  className="h-12 w-12 shrink-0 rounded-full border border-indigo-200 object-cover dark:border-indigo-500/40"
+                  className="h-11 w-11 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
                 />
               ) : (
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#4F46E5] text-base font-extrabold text-white">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)]">
                   {userInitial}
                 </span>
               )}
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-extrabold text-[#0F172A] sm:text-base dark:text-[#F8FAFC]">
+                <p className="font-display truncate text-sm font-semibold text-[var(--ink-primary)] sm:text-[15px]">
                   {user.displayName || 'Người học KanaFlow'}
                 </p>
                 {user.email && (
-                  <p className="truncate text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                  <p className="truncate text-xs text-[var(--ink-muted)] sm:text-sm">
                     {user.email}
                   </p>
                 )}
@@ -93,7 +94,7 @@ export function AccountSyncCard() {
                     </>
                   ) : (
                     <>
-                      <CloudUpload className="h-4 w-4" aria-hidden="true" />
+                      <CloudUpload className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>
                         Đồng bộ dữ liệu cục bộ lên Cloud ({localDataSummary.deckCount} bộ ·{' '}
                         {localDataSummary.cardCount} thẻ)
@@ -108,39 +109,42 @@ export function AccountSyncCard() {
                 size="sm"
                 onClick={() => setConfirmSignOutOpen(true)}
               >
-                <LogOut className="h-4 w-4 text-[#EF4444]" aria-hidden="true" />
+                <LogOut className="h-4 w-4 text-[var(--danger)]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Đăng xuất</span>
               </Button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Bạn đang học ở <strong>Chế độ Khách</strong> — toàn bộ bộ từ, tiến độ
-              SRS và Streak hiện chỉ lưu trên trình duyệt này. Đăng nhập Google để
-              đồng bộ giữa máy tính & điện thoại và sao lưu an toàn lên Cloud.
+            <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Bạn đang học ở{' '}
+              <strong className="font-medium text-[var(--ink-primary)]">
+                Chế độ Khách
+              </strong>{' '}
+              — toàn bộ bộ từ, tiến độ SRS và Streak hiện chỉ lưu trên trình duyệt này. Đăng nhập Google để đồng bộ giữa máy tính & điện thoại và sao lưu an toàn lên Cloud.
             </p>
 
             {!isFirebaseConfigured && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-start gap-2.5 rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] p-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]"
               >
                 <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>
                   Chưa có file{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono font-bold dark:bg-amber-500/20">
+                  <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1 py-0.5 text-[var(--ink-primary)]">
                     .env.local
                   </code>{' '}
                   cấu hình Firebase. Hãy sao chép từ{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono font-bold dark:bg-amber-500/20">
+                  <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1 py-0.5 text-[var(--ink-primary)]">
                     .env.example
                   </code>{' '}
                   và điền các biến{' '}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono font-bold dark:bg-amber-500/20">
+                  <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1 py-0.5 text-[var(--ink-primary)]">
                     VITE_FIREBASE_*
                   </code>{' '}
                   để kích hoạt đồng bộ Cloud.
@@ -163,7 +167,7 @@ export function AccountSyncCard() {
                     </>
                   ) : (
                     <>
-                      <LogIn className="h-4 w-4" aria-hidden="true" />
+                      <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Đăng nhập Google để đồng bộ Cloud</span>
                     </>
                   )}
@@ -174,7 +178,7 @@ export function AccountSyncCard() {
                   size="sm"
                   onClick={() => navigate('/login')}
                 >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Đăng nhập Google để đồng bộ Cloud</span>
                 </Button>
               )}

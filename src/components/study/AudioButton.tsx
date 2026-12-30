@@ -52,13 +52,13 @@ export function AudioButton({
       aria-label={ariaLabel ?? defaultLabel}
       title={title ?? defaultLabel}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border font-bold select-none transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:scale-95 disabled:pointer-events-none disabled:opacity-45',
-        size === 'sm' ? 'h-8 gap-1.5 px-2.5 text-xs' : 'h-10 gap-1.5 px-3.5 text-sm',
+        'kf-focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[10px] border font-medium select-none transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40',
+        size === 'sm' ? 'h-8 gap-1.5 px-2.5 text-xs' : 'h-9 gap-1.5 px-3 text-xs sm:text-sm',
         isPlaying
-          ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm dark:border-indigo-400 dark:bg-indigo-500 dark:text-white'
+          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
           : isSlow
-            ? 'border-amber-200 bg-amber-50/90 text-amber-700 hover:border-amber-300 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25'
-            : 'border-indigo-200 bg-indigo-50/90 text-[#4F46E5] hover:border-indigo-300 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25',
+            ? 'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning)] hover:brightness-95'
+            : 'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[var(--accent-tint-hover)]',
         className,
       )}
     >
@@ -68,6 +68,7 @@ export function AudioButton({
             size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4',
             isPlaying && 'animate-pulse',
           )}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       ) : (
@@ -76,10 +77,13 @@ export function AudioButton({
             size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4',
             isPlaying && 'animate-pulse',
           )}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       )}
-      {showLabel && <span>{isSlow ? '0.75x' : '1.0x'}</span>}
+      {showLabel && (
+        <span className="font-mono-num">{isSlow ? '0.75x' : '1.0x'}</span>
+      )}
     </button>
   );
 }
@@ -111,7 +115,7 @@ export function AudioControls({
 }: AudioControlsProps) {
   return (
     <div
-      className={cn('inline-flex items-center gap-2', className)}
+      className={cn('inline-flex items-center gap-1.5', className)}
       onClick={(event) => event.stopPropagation()}
     >
       <AudioButton

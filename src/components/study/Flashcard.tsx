@@ -70,24 +70,24 @@ export function Flashcard({
         onClick={onFlip}
         onKeyDown={handleCardKeyDown}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="preserve-3d relative grid w-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4F46E5]"
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+        className="preserve-3d kf-focus-ring relative grid w-full cursor-pointer rounded-2xl"
       >
-        {/* MẶT TRƯỚC (FRONT) */}
+        {/* MẶT TRƯỚC (FRONT) — Tactile Stationery Paper */}
         <div
           aria-hidden={isFlipped}
           className={cn(
-            'backface-hidden col-start-1 row-start-1 flex min-h-[340px] flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-md transition-colors sm:min-h-[400px] sm:p-8 dark:border-[#334155] dark:bg-[#1E293B]',
+            'surface-stationery backface-hidden col-start-1 row-start-1 flex min-h-[350px] flex-col justify-between rounded-2xl p-6 transition-colors sm:min-h-[410px] sm:p-8',
             isFlipped ? 'pointer-events-none' : 'pointer-events-auto',
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span className="text-[11px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase">
               Mặt trước
             </span>
             <div className="flex items-center gap-2">
               {card.kanji && (
-                <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                <span className="font-mono-num rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)]">
                   Kanji
                 </span>
               )}
@@ -96,28 +96,28 @@ export function Flashcard({
                   type="button"
                   onClick={handleEditClick}
                   aria-label="Sửa nhanh thẻ này"
-                  title="Sửa nhanh thẻ này"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-[#4F46E5]/50 hover:bg-indigo-50 hover:text-[#4F46E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:border-[#334155] dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                  title="Sửa nhanh thẻ (E)"
+                  className="kf-focus-ring kf-hover-subtle inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border-hairline)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] active:scale-[0.96]"
                 >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
 
-          <div className="my-auto flex flex-col items-center justify-center py-6 text-center">
+          <div className="my-auto flex flex-col items-center justify-center py-8 text-center">
             <FuriganaText
               text={displayWord}
               showFurigana={showFurigana}
               as="div"
-              className="text-4xl font-bold tracking-wide text-[#0F172A] sm:text-5xl dark:text-[#F8FAFC]"
-              rtClassName="text-[0.38em] font-medium text-indigo-600/90 dark:text-indigo-300"
+              className="text-4xl font-medium tracking-[0.02em] text-[var(--ink-primary)] sm:text-[54px]"
+              rtClassName="text-[0.35em] font-normal text-[var(--accent)]"
             />
 
             <p
               aria-hidden={!showRomaji || !hasRomaji}
               className={cn(
-                'mt-2 min-h-[1.75rem] text-base font-semibold tracking-wide text-slate-500 transition-opacity duration-150 sm:text-lg dark:text-slate-400',
+                'font-mono-num mt-3 min-h-[1.5rem] text-sm tracking-wide text-[var(--ink-muted)] transition-opacity duration-150 sm:text-base',
                 showRomaji && hasRomaji
                   ? 'opacity-100'
                   : 'pointer-events-none select-none opacity-0',
@@ -126,7 +126,7 @@ export function Flashcard({
               {hasRomaji ? card.romaji : '\u00A0'}
             </p>
 
-            <div className="mt-5">
+            <div className="mt-6">
               <AudioControls
                 onPlayNormal={() => onSpeakWord(1.0)}
                 onPlaySlow={() => onSpeakWord(0.75)}
@@ -140,39 +140,39 @@ export function Flashcard({
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-1.5 border-t border-[#E2E8F0]/80 pt-4 text-xs font-semibold text-slate-400 dark:border-[#334155]/80 dark:text-slate-500">
-            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="flex items-center justify-center gap-1.5 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--ink-muted)]">
+            <RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Chạm vào thẻ để xem nghĩa</span>
           </div>
         </div>
 
-        {/* MẶT SAU (BACK) — 5 lớp thông tin */}
+        {/* MẶT SAU (BACK) — 5 lớp thông tin tách bằng khoảng trắng & hairline */}
         <div
           aria-hidden={!isFlipped}
           className={cn(
-            'backface-hidden rotate-y-180 col-start-1 row-start-1 flex min-h-[340px] flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-md transition-colors sm:min-h-[400px] sm:p-7 dark:border-[#334155] dark:bg-[#1E293B]',
+            'surface-stationery backface-hidden rotate-y-180 col-start-1 row-start-1 flex min-h-[350px] flex-col justify-between rounded-2xl p-5 transition-colors sm:min-h-[410px] sm:p-8',
             isFlipped ? 'pointer-events-auto' : 'pointer-events-none',
           )}
         >
-          <div className="space-y-4">
+          <div className="space-y-5">
             {/* Lớp 1: Từ vựng + Furigana + Romaji + Loa */}
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4 dark:border-[#334155]">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
               <div className="min-w-0 flex-1">
                 <FuriganaText
                   text={displayWord}
                   showFurigana={showFurigana}
                   as="div"
-                  className="text-2xl font-bold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]"
-                  rtClassName="text-[0.44em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                  className="text-2xl font-medium text-[var(--ink-primary)] sm:text-3xl"
+                  rtClassName="text-[0.42em] font-normal text-[var(--accent)]"
                 />
                 {hasRomaji && showRomaji && (
-                  <p className="mt-0.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  <p className="font-mono-num mt-1 text-xs text-[var(--ink-muted)] sm:text-sm">
                     {card.romaji}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <AudioControls
                   size="sm"
                   onPlayNormal={() => onSpeakWord(1.0)}
@@ -189,41 +189,40 @@ export function Flashcard({
                     type="button"
                     onClick={handleEditClick}
                     aria-label="Sửa nhanh thẻ này"
-                    title="Sửa nhanh thẻ này"
-                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-[#4F46E5]/50 hover:bg-indigo-50 hover:text-[#4F46E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:border-[#334155] dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                    title="Sửa nhanh thẻ (E)"
+                    className="kf-focus-ring kf-hover-subtle inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border-hairline)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] active:scale-[0.96]"
                   >
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Lớp 2: Badge Loại từ & Âm Hán Việt */}
-            {(hasPartOfSpeech || hasHanViet) && (
-              <div className="flex flex-wrap items-center gap-2">
-                {hasPartOfSpeech && (
-                  <Badge variant="primary">{card.partOfSpeech}</Badge>
-                )}
-                {hasHanViet && (
-                  <Badge variant="warning" className="tracking-wide uppercase">
-                    {card.hanViet}
-                  </Badge>
-                )}
-              </div>
-            )}
+            {/* Lớp 2 & 3: Loại từ, Hán Việt & Nghĩa tiếng Việt nổi bật */}
+            <div className="space-y-2.5">
+              {(hasPartOfSpeech || hasHanViet) && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {hasPartOfSpeech && (
+                    <Badge variant="primary">{card.partOfSpeech}</Badge>
+                  )}
+                  {hasHanViet && (
+                    <Badge variant="warning" className="tracking-wider uppercase">
+                      {card.hanViet}
+                    </Badge>
+                  )}
+                </div>
+              )}
 
-            {/* Lớp 3: Nghĩa tiếng Việt nổi bật */}
-            <div>
-              <p className="text-2xl font-extrabold tracking-tight text-[#4F46E5] sm:text-3xl dark:text-indigo-300">
+              <p className="font-display text-2xl font-semibold leading-snug text-[var(--accent)] sm:text-[28px]">
                 {card.meaning}
               </p>
             </div>
 
-            {/* Lớp 4: Khung Câu ví dụ + Loa riêng */}
+            {/* Lớp 4: Câu ví dụ trên nền kem ấm nhẹ + vạch nhấn mảnh */}
             {hasExample && (
-              <div className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-slate-50/90 p-3.5 sm:p-4 dark:border-[#334155] dark:bg-slate-800/70">
+              <div className="space-y-2 rounded-[12px] border-l-2 border-[var(--accent)]/45 bg-[var(--bg-subtle)]/80 py-3.5 pr-3.5 pl-4 sm:py-4 sm:pr-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                  <span className="text-[11px] font-medium tracking-[0.06em] text-[var(--ink-muted)] uppercase">
                     Câu ví dụ
                   </span>
                   <AudioControls
@@ -243,37 +242,40 @@ export function Flashcard({
                   text={card.exampleJp}
                   showFurigana={showFurigana}
                   as="p"
-                  className="text-base font-medium text-[#0F172A] sm:text-lg dark:text-slate-100"
-                  rtClassName="text-[0.58em] font-normal text-slate-500 dark:text-slate-400"
+                  className="text-base font-normal leading-relaxed text-[var(--ink-primary)] sm:text-[17px]"
+                  rtClassName="text-[0.56em] font-normal text-[var(--ink-muted)]"
                 />
 
                 {hasExampleVi && (
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {card.exampleVi}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Lớp 5: Ghi chú (chỉ hiển thị khi không rỗng) */}
+            {/* Lớp 5: Ghi chú học tập nền mật ong dịu nhẹ */}
             {hasNote && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/75 p-3.5 text-sm text-slate-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-slate-200">
+              <div className="flex items-start gap-2.5 rounded-[12px] bg-[var(--warning-tint)]/80 px-3.5 py-3 text-sm text-[var(--ink-primary)]">
                 <Lightbulb
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <span className="block text-[11px] font-bold tracking-wider text-amber-700 uppercase dark:text-amber-300">
+                  <span className="block text-[11px] font-medium tracking-[0.06em] text-[var(--warning)] uppercase">
                     Ghi chú
                   </span>
-                  <p className="leading-relaxed">{card.note}</p>
+                  <p className="leading-relaxed text-[var(--ink-secondary)]">
+                    {card.note}
+                  </p>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-[#E2E8F0]/80 pt-3.5 text-xs font-semibold text-slate-400 dark:border-[#334155]/80 dark:text-slate-500">
-            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--ink-muted)]">
+            <RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Chạm vào thẻ để lật lại mặt trước</span>
           </div>
         </div>

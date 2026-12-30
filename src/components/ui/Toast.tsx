@@ -32,31 +32,27 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const TOAST_STYLES: Record<
   ToastType,
-  { icon: typeof CheckCircle2; containerClass: string; iconClass: string }
+  { icon: typeof CheckCircle2; iconClass: string; accentBarClass: string }
 > = {
   success: {
     icon: CheckCircle2,
-    containerClass:
-      'border-green-200 bg-white text-[#0F172A] dark:border-green-500/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]',
-    iconClass: 'text-[#22C55E]',
+    iconClass: 'text-[var(--success)]',
+    accentBarClass: 'bg-[var(--success)]',
   },
   error: {
     icon: AlertCircle,
-    containerClass:
-      'border-red-200 bg-white text-[#0F172A] dark:border-red-500/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]',
-    iconClass: 'text-[#EF4444]',
+    iconClass: 'text-[var(--danger)]',
+    accentBarClass: 'bg-[var(--danger)]',
   },
   warning: {
     icon: AlertTriangle,
-    containerClass:
-      'border-amber-200 bg-white text-[#0F172A] dark:border-amber-500/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]',
-    iconClass: 'text-[#F59E0B]',
+    iconClass: 'text-[var(--warning)]',
+    accentBarClass: 'bg-[var(--warning)]',
   },
   info: {
     icon: Info,
-    containerClass:
-      'border-indigo-200 bg-white text-[#0F172A] dark:border-indigo-500/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]',
-    iconClass: 'text-[#4F46E5] dark:text-indigo-400',
+    iconClass: 'text-[var(--accent)]',
+    accentBarClass: 'bg-[var(--accent)]',
   },
 };
 
@@ -97,30 +93,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.96 }}
-                transition={{ duration: 0.18 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 role="status"
-                className={cn(
-                  'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg',
-                  meta.containerClass,
-                )}
+                className="surface-popover pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-[14px] py-3 pr-3 pl-4"
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute inset-y-2.5 left-1.5 w-1 rounded-full',
+                    meta.accentBarClass,
+                  )}
+                />
                 <Icon
-                  className={cn('mt-0.5 h-5 w-5 shrink-0', meta.iconClass)}
+                  className={cn('mt-0.5 h-4.5 w-4.5 shrink-0', meta.iconClass)}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
+                <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-[var(--ink-primary)]">
                   {toast.message}
                 </p>
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
                   aria-label="Đóng thông báo"
-                  className="cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                  className="kf-hover-subtle cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </motion.div>
             );

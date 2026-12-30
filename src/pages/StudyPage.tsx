@@ -631,10 +631,10 @@ export function StudyPage() {
     !(isFlashcardMode && isCompleted);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
       {/* Thanh đỉnh Distraction-free */}
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#334155] dark:bg-[#0F172A]/95">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-2.5 px-4 sm:gap-4 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2.5 px-4 sm:gap-3.5 sm:px-6">
           <button
             type="button"
             onClick={handleClose}
@@ -643,14 +643,14 @@ export function StudyPage() {
                 ? 'Đóng phiên ôn tập và quay về Trang chủ'
                 : 'Đóng phiên học và quay về bộ từ'
             }
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F172A] dark:border-[#334155] dark:bg-[#1E293B] dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+            className="kf-focus-ring kf-hover-subtle flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-[transform,background-color,color] duration-150 hover:text-[var(--ink-primary)] active:scale-[0.97]"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1">
             <div
-              className="h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+              className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
               role="progressbar"
               aria-valuenow={progressPercent}
               aria-valuemin={0}
@@ -660,15 +660,15 @@ export function StudyPage() {
               <motion.div
                 initial={false}
                 animate={{ width: `${progressPercent}%` }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="h-full rounded-full bg-[#4F46E5] dark:bg-indigo-400"
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-full bg-[var(--accent)]"
               />
             </div>
           </div>
 
           {canRunStudy && progressTotal > 0 && (
-            <span className="shrink-0 text-xs font-extrabold tabular-nums text-slate-600 sm:text-sm dark:text-slate-300">
-              {progressCurrent} / {progressTotal}
+            <span className="font-mono-num shrink-0 text-xs font-medium text-[var(--ink-secondary)] sm:text-sm">
+              {progressCurrent}/{progressTotal}
             </span>
           )}
 
@@ -683,19 +683,17 @@ export function StudyPage() {
               onClick={() => setShortcutHelpOpen(true)}
               aria-label="Xem bảng phím tắt bàn phím"
               title="Phím tắt bàn phím (?)"
-              className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-xs font-bold text-slate-600 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5] sm:inline-flex dark:border-[#334155] dark:bg-[#1E293B] dark:text-slate-300 dark:hover:border-indigo-400/60 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
+              className="kf-focus-ring kf-hover-subtle hidden h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] transition-[transform,background-color,color] duration-150 hover:text-[var(--ink-primary)] active:scale-[0.97] sm:inline-flex"
             >
-              <Keyboard className="h-4 w-4" aria-hidden="true" />
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-extrabold text-slate-500 dark:bg-slate-800 dark:text-slate-300">
-                ?
-              </span>
+              <Keyboard className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <kbd className="kf-kbd h-5 min-w-5 text-[10px]">?</kbd>
             </button>
           )}
         </div>
 
         {/* Thanh công tắc hiển thị nhanh ngay dưới thanh tiến độ */}
         {showToolbar && (
-          <div className="border-t border-[#E2E8F0]/80 bg-slate-50/80 px-4 py-2.5 dark:border-[#334155]/80 dark:bg-[#0F172A]/80">
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 px-4 py-2">
             <div className="mx-auto max-w-3xl">
               <StudyToolbar
                 showFurigana={showFurigana}
@@ -714,44 +712,44 @@ export function StudyPage() {
       {/* Nội dung chính */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-8">
         {!isLoaded ? (
-          <Card className="h-80 w-full animate-pulse bg-slate-100/80 dark:bg-slate-800/60" />
+          <div className="h-80 w-full animate-pulse rounded-2xl bg-[var(--bg-subtle)]" />
         ) : !isAllDecksSrs && !deck ? (
-          <Card padding="lg" className="w-full space-y-5 text-center shadow-md">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-              <BookOpen className="h-7 w-7" aria-hidden="true" />
+          <Card padding="lg" className="w-full space-y-5 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--bg-subtle)] text-[var(--ink-muted)]">
+              <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <h1 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                 Không tìm thấy bộ từ
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[var(--ink-secondary)]">
                 Bộ từ này không tồn tại hoặc đã bị xóa khỏi thiết bị của bạn.
               </p>
             </div>
             <div className="pt-1">
               <Button variant="primary" size="lg" onClick={() => navigate('/')}>
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Quay về Trang chủ</span>
               </Button>
             </div>
           </Card>
         ) : !isAllDecksSrs && totalCards === 0 ? (
-          <Card padding="lg" className="w-full space-y-5 text-center shadow-md">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
-              <BookOpen className="h-7 w-7" aria-hidden="true" />
+          <Card padding="lg" className="w-full space-y-5 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--accent-tint)] text-[var(--accent)]">
+              <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <h1 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                 Bộ từ &ldquo;{deck?.title}&rdquo; chưa có thẻ nào
               </h1>
-              <p className="mx-auto max-w-md text-sm text-slate-500 dark:text-slate-400">
+              <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
                 Hãy quay về chi tiết bộ từ để thêm từ lẻ hoặc nhập danh sách từ
                 vựng từ Gemini / JSON / CSV.
               </p>
             </div>
             <div className="pt-1">
               <Button variant="primary" size="lg" onClick={handleClose}>
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Quay về thêm từ</span>
               </Button>
             </div>
@@ -761,9 +759,9 @@ export function StudyPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
               >
-                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{notice}</span>
               </div>
             )}
@@ -802,9 +800,9 @@ export function StudyPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
               >
-                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{notice}</span>
               </div>
             )}
@@ -841,9 +839,9 @@ export function StudyPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
               >
-                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{notice}</span>
               </div>
             )}
@@ -876,9 +874,9 @@ export function StudyPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
               >
-                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{notice}</span>
               </div>
             )}
@@ -909,37 +907,36 @@ export function StudyPage() {
         ) : isCompleted && deck ? (
           /* Màn hình chúc mừng hoàn thành bộ từ (Flashcard) */
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="w-full"
           >
-            <Card padding="lg" className="space-y-6 text-center shadow-md">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15">
-                <Trophy className="h-8 w-8" aria-hidden="true" />
+            <Card padding="lg" className="space-y-6 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--warning-tint)] text-[var(--warning)]">
+                <Trophy className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
               </div>
 
               <div className="space-y-2">
-                <Badge variant="success">
+                <Badge variant="success" className="font-mono-num">
                   Hoàn thành {totalCards}/{totalCards} thẻ
                 </Badge>
-                <h1 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
-                  Tuyệt vời! Bạn đã học xong lượt này
+                <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+                  Bạn đã xem xong toàn bộ lượt thẻ
                 </h1>
-                <p className="mx-auto max-w-md text-sm text-slate-600 sm:text-base dark:text-slate-400">
-                  Bạn vừa hoàn thành toàn bộ {totalCards} từ vựng trong bộ
-                  &ldquo;{deck.title}&rdquo;. Tiếp tục luyện phản xạ bằng Trắc
-                  nghiệm hoặc Gõ từ nhé!
+                <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)] sm:text-[15px]">
+                  Bạn vừa hoàn thành {totalCards} từ vựng trong bộ &ldquo;{deck.title}&rdquo;.
+                  Tiếp tục củng cố bằng Trắc nghiệm hoặc Gõ từ nhé.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:justify-center">
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:justify-center">
                 <Button
                   variant="primary"
                   size="lg"
                   onClick={() => handleSwitchMode('quiz')}
                 >
-                  <ListChecks className="h-5 w-5" aria-hidden="true" />
+                  <ListChecks className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Làm Trắc nghiệm</span>
                 </Button>
                 <Button
@@ -947,7 +944,7 @@ export function StudyPage() {
                   size="lg"
                   onClick={() => handleSwitchMode('typing')}
                 >
-                  <Keyboard className="h-5 w-5" aria-hidden="true" />
+                  <Keyboard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Luyện Gõ từ</span>
                 </Button>
                 <Button
@@ -955,11 +952,11 @@ export function StudyPage() {
                   size="lg"
                   onClick={handleRestartFlashcard}
                 >
-                  <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Học lại từ đầu</span>
                 </Button>
                 <Button variant="ghost" size="lg" onClick={handleClose}>
-                  <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Quay về bộ từ</span>
                 </Button>
               </div>
@@ -973,9 +970,9 @@ export function StudyPage() {
               {notice && (
                 <div
                   role="status"
-                  className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                  className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
                 >
-                  <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{notice}</span>
                 </div>
               )}
@@ -983,10 +980,10 @@ export function StudyPage() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={flashcardCurrent.id}
-                  initial={{ opacity: 0, x: 18 }}
+                  initial={{ opacity: 0, x: 14 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -18 }}
-                  transition={{ duration: 0.2 }}
+                  exit={{ opacity: 0, x: -14 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="w-full"
                 >
                   <Flashcard
@@ -1015,39 +1012,39 @@ export function StudyPage() {
 
       {/* Thanh điều khiển tối ưu ngón cái dưới đáy cho Flashcard */}
       {isLoaded && deck && totalCards > 0 && isFlashcardMode && !isCompleted && (
-        <footer className="sticky bottom-0 z-20 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-[#334155] dark:bg-[#1E293B]/95">
-          <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] gap-2 px-3 py-3.5 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-4">
+        <footer className="sticky bottom-0 z-20 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+          <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.15fr)] gap-2 px-4 py-3 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:py-3.5">
             <Button
               variant="secondary"
-              size="sm"
+              size="md"
               disabled={currentIndex === 0}
               onClick={handlePrev}
-              className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+              className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
             >
-              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Thẻ trước</span>
             </Button>
 
             <Button
               variant="primary"
-              size="sm"
+              size="md"
               onClick={handleFlip}
-              className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+              className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
             >
-              <RotateCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <RotateCw className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Lật thẻ</span>
             </Button>
 
             <Button
               variant={currentIndex === totalCards - 1 ? 'success' : 'secondary'}
-              size="sm"
+              size="md"
               onClick={handleNext}
-              className="rounded-2xl! px-2! py-3! text-xs! whitespace-nowrap sm:px-5! sm:py-3.5! sm:text-sm!"
+              className="px-2.5 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
             >
               <span>
-                {currentIndex === totalCards - 1 ? 'Hoàn thành' : 'Thẻ tiếp theo'}
+                {currentIndex === totalCards - 1 ? 'Hoàn thành' : 'Tiếp theo'}
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Button>
           </div>
         </footer>

@@ -434,10 +434,10 @@ export function TypingView({
           aria-checked={autoConvertRomaji}
           onClick={() => setAutoConvertRomaji((prev) => !prev)}
           className={cn(
-            'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold transition-colors',
+            'kf-focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150 active:scale-[0.98]',
             autoConvertRomaji
-              ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5] dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200'
-              : 'border-[#E2E8F0] bg-white text-slate-600 dark:border-[#334155] dark:bg-[#1E293B] dark:text-slate-300',
+              ? 'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent)]'
+              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
           )}
           title="Tắt nếu bạn muốn tự gõ Kanji bằng bộ gõ máy tính"
         >
@@ -446,14 +446,12 @@ export function TypingView({
             aria-hidden="true"
             className={cn(
               'relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors',
-              autoConvertRomaji
-                ? 'bg-[#4F46E5] dark:bg-indigo-400'
-                : 'bg-slate-300 dark:bg-slate-600',
+              autoConvertRomaji ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]',
             )}
           >
             <span
               className={cn(
-                'inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform',
+                'inline-block h-3 w-3 rounded-full bg-[var(--bg-surface)] shadow-xs transition-transform dark:bg-[#F2F0EB]',
                 autoConvertRomaji ? 'translate-x-3.5' : 'translate-x-0.5',
               )}
             />
@@ -464,14 +462,14 @@ export function TypingView({
       <AnimatePresence mode="wait">
         <motion.div
           key={currentCard.id}
-          initial={{ opacity: 0, x: 16 }}
+          initial={{ opacity: 0, x: 14 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -16 }}
-          transition={{ duration: 0.18 }}
+          exit={{ opacity: 0, x: -14 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-4"
         >
           {/* Thẻ đề bài tiếng Việt */}
-          <Card padding="lg" className="space-y-4 shadow-md">
+          <Card padding="lg" className="surface-stationery space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {currentCard.partOfSpeech ? (
@@ -480,9 +478,9 @@ export function TypingView({
                   <Badge variant="neutral">Gõ từ tiếng Nhật</Badge>
                 )}
                 {currentCard.hanViet && (
-                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:bg-amber-500/15 dark:text-amber-300">
+                  <Badge variant="warning" className="tracking-wider uppercase">
                     {currentCard.hanViet}
-                  </span>
+                  </Badge>
                 )}
               </div>
 
@@ -494,17 +492,17 @@ export function TypingView({
                 }}
                 aria-label="Sửa nhanh thẻ hiện tại"
                 title="Sửa nhanh thẻ (E)"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] dark:border-[#334155] dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                className="kf-focus-ring kf-hover-subtle flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border-hairline)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)] active:scale-[0.96]"
               >
-                <Pencil className="h-4 w-4" aria-hidden="true" />
+                <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             <div className="space-y-1.5 py-2 text-center">
-              <p className="text-xs font-bold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+              <p className="text-[11px] font-medium tracking-[0.08em] text-[var(--ink-muted)] uppercase">
                 Gõ từ tiếng Nhật có nghĩa là
               </p>
-              <h2 className="text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
+              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
                 {currentCard.meaning}
               </h2>
             </div>
@@ -514,16 +512,17 @@ export function TypingView({
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-center dark:border-amber-500/30 dark:bg-amber-500/10"
+                transition={{ duration: 0.16 }}
+                className="rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-4 py-3 text-center"
               >
-                <p className="text-[11px] font-extrabold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                <p className="font-mono-num text-[11px] font-medium tracking-wider text-[var(--warning)] uppercase">
                   Gợi ý bước {hint.level}/3
                 </p>
-                <p className="font-jp mt-1 text-xl font-bold tracking-widest text-amber-950 dark:text-amber-100">
+                <p className="font-jp mt-1 text-xl font-medium tracking-widest text-[var(--ink-primary)]">
                   {hint.maskedKana}
                 </p>
                 {hint.romajiHint && (
-                  <p className="mt-1 text-xs font-semibold text-amber-700/90 dark:text-amber-300/90">
+                  <p className="font-mono-num mt-1 text-xs text-[var(--ink-secondary)]">
                     Romaji: {hint.romajiHint}
                   </p>
                 )}
@@ -555,15 +554,15 @@ export function TypingView({
                       : 'Nhập trực tiếp bằng bộ gõ tiếng Nhật...'
                   }
                   className={cn(
-                    'font-jp min-w-0 flex-1 rounded-2xl border-2 px-4 py-3.5 text-lg font-bold tracking-wide transition-colors focus:outline-none sm:text-xl',
+                    'font-jp min-w-0 flex-1 rounded-[12px] border px-4 py-3 text-lg font-medium tracking-wide transition-all duration-150 focus:outline-none sm:text-xl',
                     !evaluation &&
-                      'border-[#E2E8F0] bg-slate-50/70 text-[#0F172A] placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white dark:border-[#334155] dark:bg-slate-900/60 dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900',
+                      'border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 text-[var(--ink-primary)] placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:shadow-[0_0_0_3px_var(--accent-tint)]',
                     evaluation &&
                       isTreatedCorrect &&
-                      'border-[#22C55E] bg-emerald-50/70 text-emerald-900 dark:border-emerald-400 dark:bg-emerald-500/10 dark:text-emerald-100',
+                      'border-[var(--success)] bg-[var(--success-tint)] text-[var(--ink-primary)]',
                     evaluation &&
                       !isTreatedCorrect &&
-                      'border-[#EF4444] bg-red-50/70 text-red-900 dark:border-red-400 dark:bg-red-500/10 dark:text-red-100',
+                      'border-[var(--danger)] bg-[var(--danger-tint)] text-[var(--ink-primary)]',
                   )}
                 />
 
@@ -573,23 +572,23 @@ export function TypingView({
                     size="lg"
                     disabled={inputValue.trim().length === 0}
                     onClick={handleCheckAnswer}
-                    className="w-full shrink-0 sm:w-auto"
+                    className="h-auto w-full shrink-0 py-3 sm:w-auto"
                   >
-                    <Check className="h-5 w-5" aria-hidden="true" />
+                    <Check className="h-4.5 w-4.5" strokeWidth={2} aria-hidden="true" />
                     <span>Kiểm tra</span>
                   </Button>
                 )}
               </div>
 
               {!evaluation && (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
                   <button
                     type="button"
                     disabled={hintLevel >= 3}
                     onClick={handleRevealHint}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-1.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20"
+                    className="kf-focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3 py-1.5 text-xs font-medium text-[var(--warning)] transition-[transform,filter] duration-150 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>
                       {hintLevel === 0
                         ? 'Gợi ý'
@@ -597,14 +596,14 @@ export function TypingView({
                           ? `Gợi ý thêm (${hintLevel}/3)`
                           : 'Đã hiện hết gợi ý'}
                     </span>
-                    <span className="hidden rounded bg-amber-200/70 px-1 py-0.5 text-[10px] font-extrabold text-amber-900 sm:inline-block dark:bg-amber-500/25 dark:text-amber-200">
+                    <kbd className="font-mono-num hidden rounded border border-current/20 px-1 py-0.5 text-[10px] sm:inline-block">
                       Alt+H
-                    </span>
+                    </kbd>
                   </button>
 
-                  <span className="text-[11px] font-medium">
-                    Chấp nhận cả Kana và Kanji · Nhấn <strong>Enter</strong> để
-                    kiểm tra
+                  <span className="text-[11px]">
+                    Chấp nhận Kana & Kanji · Nhấn{' '}
+                    <kbd className="kf-kbd h-5 text-[10px]">Enter</kbd> để kiểm tra
                   </span>
                 </div>
               )}
@@ -614,32 +613,32 @@ export function TypingView({
           {/* Phản hồi sau khi chấm */}
           {evaluation && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
                 'space-y-4 rounded-2xl border p-4 sm:p-5',
                 isTreatedCorrect
-                  ? 'border-emerald-300 bg-emerald-50/90 dark:border-emerald-500/40 dark:bg-emerald-500/10'
-                  : 'border-red-300 bg-red-50/90 dark:border-red-500/40 dark:bg-red-500/10',
+                  ? 'border-[var(--success-border)] bg-[var(--success-tint)]'
+                  : 'border-[var(--danger-border)] bg-[var(--danger-tint)]',
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-2">
                   <p
                     className={cn(
-                      'flex items-center gap-1.5 text-sm font-extrabold',
+                      'flex items-center gap-1.5 text-sm font-semibold',
                       isTreatedCorrect
-                        ? 'text-emerald-700 dark:text-emerald-300'
-                        : 'text-red-700 dark:text-red-300',
+                        ? 'text-[var(--success)]'
+                        : 'text-[var(--danger)]',
                     )}
                   >
                     {isTreatedCorrect ? (
                       <>
                         {overriddenAsCorrect ? (
-                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                          <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         ) : (
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          <CheckCircle2 className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                         )}
                         <span>
                           {overriddenAsCorrect
@@ -649,7 +648,7 @@ export function TypingView({
                       </>
                     ) : (
                       <>
-                        <XCircle className="h-4 w-4" aria-hidden="true" />
+                        <XCircle className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                         <span>Chưa khớp đáp án</span>
                       </>
                     )}
@@ -657,10 +656,10 @@ export function TypingView({
 
                   {!isTreatedCorrect && (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="font-semibold text-red-700/90 dark:text-red-300/90">
+                      <span className="text-xs font-medium text-[var(--danger)]">
                         Bạn gõ:
                       </span>
-                      <span className="font-jp rounded-lg bg-red-100 px-2.5 py-0.5 font-bold text-red-900 line-through dark:bg-red-500/20 dark:text-red-200">
+                      <span className="font-jp rounded-[6px] bg-[var(--bg-surface)]/80 px-2.5 py-0.5 font-medium text-[var(--danger)] line-through">
                         {inputValue.trim() || evaluation.normalizedInput}
                       </span>
                     </div>
@@ -668,7 +667,7 @@ export function TypingView({
 
                   <div className="space-y-0.5">
                     {!isTreatedCorrect && (
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-[var(--ink-muted)]">
                         Đáp án đúng:
                       </span>
                     )}
@@ -676,17 +675,17 @@ export function TypingView({
                       <FuriganaText
                         text={displayWord}
                         showFurigana={showFurigana}
-                        className="text-2xl font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                        rtClassName="text-[0.52em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                        className="text-2xl font-medium text-[var(--ink-primary)]"
+                        rtClassName="text-[0.5em] font-normal text-[var(--accent)]"
                       />
                       {currentCard.kanji && (
-                        <span className="font-jp text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="font-jp text-sm text-[var(--ink-secondary)]">
                           ({currentCard.kana})
                         </span>
                       )}
                     </div>
                     {(showRomaji || !isTreatedCorrect) && currentCard.romaji && (
-                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <p className="font-mono-num text-xs text-[var(--ink-muted)]">
                         {currentCard.romaji}
                       </p>
                     )}
@@ -707,17 +706,17 @@ export function TypingView({
               </div>
 
               {currentCard.exampleJp && (
-                <div className="flex items-start justify-between gap-3 rounded-xl bg-white/80 px-3.5 py-2.5 dark:bg-slate-900/50">
+                <div className="flex items-start justify-between gap-3 rounded-[10px] bg-[var(--bg-surface)]/85 px-3.5 py-2.5">
                   <div className="min-w-0 space-y-0.5">
                     <FuriganaText
                       text={currentCard.exampleJp}
                       showFurigana={showFurigana}
                       as="p"
-                      className="text-sm font-medium text-[#0F172A] dark:text-slate-100"
-                      rtClassName="text-[0.6em] font-normal text-slate-500 dark:text-slate-400"
+                      className="text-sm font-normal text-[var(--ink-primary)]"
+                      rtClassName="text-[0.58em] font-normal text-[var(--ink-muted)]"
                     />
                     {currentCard.exampleVi && (
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                      <p className="text-xs text-[var(--ink-secondary)]">
                         {currentCard.exampleVi}
                       </p>
                     )}
@@ -745,7 +744,7 @@ export function TypingView({
                     onClick={handleOverrideAsCorrect}
                     className="w-full sm:w-auto"
                   >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>Lỡ tay, tính là đúng</span>
                   </Button>
                 )}
@@ -762,10 +761,10 @@ export function TypingView({
                       ? 'Xem kết quả'
                       : 'Câu tiếp theo'}
                   </span>
-                  <span className="hidden rounded-md bg-white/20 px-1.5 py-0.5 text-[11px] font-extrabold sm:inline-block">
+                  <kbd className="font-mono-num hidden rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-medium sm:inline-block dark:bg-black/15">
                     Enter
-                  </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </kbd>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
               </div>
             </motion.div>

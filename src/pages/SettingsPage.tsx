@@ -46,12 +46,12 @@ function ToggleSwitch({
   onChange,
 }: ToggleSwitchProps) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+    <div className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
       <label htmlFor={id} className="cursor-pointer space-y-0.5">
-        <span className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+        <span className="block text-sm font-medium text-[var(--ink-primary)]">
           {label}
         </span>
-        <span className="block text-xs text-slate-500 dark:text-slate-400">
+        <span className="block text-xs text-[var(--ink-muted)]">
           {description}
         </span>
       </label>
@@ -63,14 +63,14 @@ function ToggleSwitch({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]',
-          checked ? 'bg-[#4F46E5]' : 'bg-slate-300 dark:bg-slate-600',
+          'kf-focus-ring relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150',
+          checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]',
         )}
       >
         <span
           className={cn(
-            'inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform',
-            checked ? 'translate-x-6' : 'translate-x-1',
+            'inline-block h-4.5 w-4.5 transform rounded-full bg-[var(--bg-surface)] shadow-xs transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#F2F0EB]',
+            checked ? 'translate-x-5.5' : 'translate-x-0.5',
           )}
         />
       </button>
@@ -149,24 +149,24 @@ export function SettingsPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+          <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
             Cài đặt
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Tùy chỉnh tài khoản, giao diện, nhịp độ học và hiển thị tiếng Nhật theo thói quen của bạn
           </p>
         </div>
         <Badge variant={justSaved ? 'success' : 'neutral'}>
           {justSaved ? (
             <>
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
               Đã lưu thay đổi
             </>
           ) : isLoaded ? (
@@ -190,27 +190,31 @@ export function SettingsPage() {
 
       {/* Giao diện Light / Dark Mode */}
       <Card className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Palette className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
-          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <div className="flex items-center gap-2">
+          <Palette className="h-4.5 w-4.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="font-display text-base font-semibold text-[var(--ink-primary)]">
             Giao diện hiển thị
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Chọn giao diện sáng hoặc tối">
+        <div
+          className="grid grid-cols-2 gap-3"
+          role="radiogroup"
+          aria-label="Chọn giao diện sáng hoặc tối"
+        >
           <button
             type="button"
             role="radio"
             aria-checked={theme === 'light'}
             onClick={() => handleThemeChange('light')}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
+              'kf-focus-ring flex cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border px-4 py-3 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98]',
               theme === 'light'
-                ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300'
-                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600',
+                ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)]',
             )}
           >
-            <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+            <Sun className="h-4 w-4 text-[var(--warning)]" strokeWidth={1.75} aria-hidden="true" />
             <span>Light Mode</span>
           </button>
 
@@ -220,13 +224,13 @@ export function SettingsPage() {
             aria-checked={theme === 'dark'}
             onClick={() => handleThemeChange('dark')}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-bold transition-all',
+              'kf-focus-ring flex cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border px-4 py-3 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98]',
               theme === 'dark'
-                ? 'border-[#4F46E5] bg-indigo-50 text-[#4F46E5] dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-300'
-                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600',
+                ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)]',
             )}
           >
-            <Moon className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+            <Moon className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
             <span>Dark Mode</span>
           </button>
         </div>
@@ -234,21 +238,23 @@ export function SettingsPage() {
 
       {/* Mục tiêu ngày & Kích thước cụm học */}
       <Card className="space-y-6">
-        <div className="flex items-center gap-2.5">
-          <Sliders className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
-          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <div className="flex items-center gap-2">
+          <Sliders className="h-4.5 w-4.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="font-display text-base font-semibold text-[var(--ink-primary)]">
             Nhịp độ học tập
           </h2>
         </div>
 
         {/* Mục tiêu ngày */}
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              <Target className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-sm font-medium text-[var(--ink-primary)]">
+              <Target className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
               Mục tiêu ngày
             </span>
-            <Badge variant="primary">{settings.dailyGoal} từ / ngày</Badge>
+            <Badge variant="primary" className="font-mono-num">
+              {settings.dailyGoal} từ / ngày
+            </Badge>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {DAILY_GOAL_OPTIONS.map((goal) => (
@@ -257,10 +263,10 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => void persistUpdate({ dailyGoal: goal })}
                 className={cn(
-                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  'kf-focus-ring font-mono-num cursor-pointer rounded-[10px] border py-2 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98]',
                   settings.dailyGoal === goal
-                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                 )}
               >
                 {goal} từ
@@ -270,7 +276,7 @@ export function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label
               htmlFor="daily-goal-input"
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300"
+              className="text-xs text-[var(--ink-secondary)]"
             >
               Hoặc nhập mục tiêu tùy chỉnh (1–200 từ/ngày):
             </label>
@@ -284,21 +290,23 @@ export function SettingsPage() {
               onChange={(event) => handleDailyGoalInputChange(event.target.value)}
               onBlur={handleDailyGoalInputBlur}
               aria-label="Mục tiêu từ vựng mỗi ngày tùy chỉnh"
-              className="w-24 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-right text-sm font-bold tabular-nums text-[#0F172A] focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:focus:border-indigo-400"
+              className="kf-input font-mono-num w-24! px-3 py-1.5 text-right text-sm font-medium"
             />
           </div>
         </div>
 
         {/* Kích thước cụm học (5-7 từ) */}
-        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+        <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              <BookOpen className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-sm font-medium text-[var(--ink-primary)]">
+              <BookOpen className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
               Kích thước cụm học
             </span>
-            <Badge variant="primary">{settings.batchSize} từ / cụm</Badge>
+            <Badge variant="primary" className="font-mono-num">
+              {settings.batchSize} từ / cụm
+            </Badge>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--ink-muted)]">
             Số từ mới học trong mỗi chặng Flashcard → Trắc nghiệm → Gõ từ (khuyến nghị 5–7 từ).
           </p>
           <div className="grid grid-cols-3 gap-2">
@@ -308,10 +316,10 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => void persistUpdate({ batchSize: size })}
                 className={cn(
-                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  'kf-focus-ring font-mono-num cursor-pointer rounded-[10px] border py-2 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98]',
                   settings.batchSize === size
-                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                 )}
               >
                 {size} từ
@@ -321,13 +329,15 @@ export function SettingsPage() {
         </div>
 
         {/* Tốc độ đọc */}
-        <div className="space-y-2.5 border-t border-[#E2E8F0] pt-5 dark:border-[#334155]">
+        <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              <Gauge className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <span className="flex items-center gap-2 text-sm font-medium text-[var(--ink-primary)]">
+              <Gauge className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
               Tốc độ đọc phát âm mặc định
             </span>
-            <Badge variant="neutral">{settings.audioRate}x</Badge>
+            <Badge variant="neutral" className="font-mono-num">
+              {settings.audioRate}x
+            </Badge>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {AUDIO_RATE_OPTIONS.map((option) => (
@@ -336,10 +346,10 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => void persistUpdate({ audioRate: option.value })}
                 className={cn(
-                  'cursor-pointer rounded-xl border py-2.5 text-sm font-bold transition-colors',
+                  'kf-focus-ring cursor-pointer rounded-[10px] border py-2 text-sm font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98]',
                   settings.audioRate === option.value
-                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                    : 'border-[#E2E8F0] bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#334155] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                 )}
               >
                 {option.label}
@@ -351,14 +361,14 @@ export function SettingsPage() {
 
       {/* Công tắc Furigana / Romaji / Tự động đọc */}
       <Card className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Volume2 className="h-5 w-5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
-          <h2 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <div className="flex items-center gap-2">
+          <Volume2 className="h-4.5 w-4.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="font-display text-base font-semibold text-[var(--ink-primary)]">
             Hiển thị & Âm thanh
           </h2>
         </div>
 
-        <div className="divide-y divide-[#E2E8F0] dark:divide-[#334155]">
+        <div className="divide-y divide-[var(--border-subtle)]">
           <ToggleSwitch
             id="toggle-furigana"
             label="Hiển thị Furigana"

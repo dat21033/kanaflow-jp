@@ -18,14 +18,14 @@ export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) 
       aria-label={isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
       title={isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] dark:border-[#334155] dark:bg-[#1E293B] dark:text-slate-200 dark:hover:bg-slate-700',
+        'kf-focus-ring kf-hover-subtle inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-[transform,background-color,color] duration-150 hover:text-[var(--ink-primary)] active:scale-[0.97]',
         className,
       )}
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+        <Sun className="h-4 w-4 text-[var(--warning)]" strokeWidth={1.75} aria-hidden="true" />
       ) : (
-        <Moon className="h-4 w-4 text-[#4F46E5]" aria-hidden="true" />
+        <Moon className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.75} aria-hidden="true" />
       )}
       {showLabel && <span>{isDark ? 'Chế độ sáng' : 'Chế độ tối'}</span>}
     </button>

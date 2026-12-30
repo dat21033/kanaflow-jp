@@ -110,43 +110,47 @@ export function ExportModal({
       }
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/70">
-          <span className="font-medium text-slate-600 dark:text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 px-3.5 py-2.5 text-sm">
+          <span className="text-[var(--ink-secondary)]">
             Số lượng thẻ sẽ xuất
           </span>
-          <Badge variant="primary">
+          <Badge variant="primary" className="font-mono-num">
             {isLoading ? 'Đang tải...' : `${cards.length} thẻ`}
           </Badge>
         </div>
 
         {cards.length === 0 && !isLoading ? (
-          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <p className="rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--warning)]">
             Bộ từ này chưa có thẻ nào để xuất file.
           </p>
         ) : (
           <>
             {/* Chọn định dạng */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Chọn định dạng file xuất">
+            <div
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+              role="radiogroup"
+              aria-label="Chọn định dạng file xuất"
+            >
               <button
                 type="button"
                 role="radio"
                 aria-checked={format === 'json'}
                 onClick={() => setFormat('json')}
                 className={cn(
-                  'flex cursor-pointer flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-all',
+                  'kf-focus-ring flex cursor-pointer flex-col items-start gap-2.5 rounded-[14px] border p-4 text-left transition-[transform,background-color,border-color] duration-150 active:scale-[0.985]',
                   format === 'json'
-                    ? 'border-[#4F46E5] bg-indigo-50/80 dark:border-indigo-400 dark:bg-indigo-500/15'
-                    : 'border-[#E2E8F0] bg-white hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:hover:border-slate-600',
+                    ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                    : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-surface)]',
                 )}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-[#4F46E5] dark:bg-indigo-500/20 dark:text-indigo-300">
-                  <FileJson className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--accent-tint)] text-[var(--accent)]">
+                  <FileJson className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="block text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <span className="font-display block text-sm font-semibold text-[var(--ink-primary)]">
                     JSON (.json)
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-[var(--ink-secondary)]">
                     Chuẩn KanaFlow, giữ nguyên tên bộ & mô tả, dễ chia sẻ hoặc sao lưu.
                   </span>
                 </div>
@@ -158,20 +162,20 @@ export function ExportModal({
                 aria-checked={format === 'csv'}
                 onClick={() => setFormat('csv')}
                 className={cn(
-                  'flex cursor-pointer flex-col items-start gap-2 rounded-2xl border-2 p-4 text-left transition-all',
+                  'kf-focus-ring flex cursor-pointer flex-col items-start gap-2.5 rounded-[14px] border p-4 text-left transition-[transform,background-color,border-color] duration-150 active:scale-[0.985]',
                   format === 'csv'
-                    ? 'border-[#4F46E5] bg-indigo-50/80 dark:border-indigo-400 dark:bg-indigo-500/15'
-                    : 'border-[#E2E8F0] bg-white hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:hover:border-slate-600',
+                    ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                    : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-surface)]',
                 )}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-[#22C55E] dark:bg-green-500/20 dark:text-green-300">
-                  <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--success-tint)] text-[var(--success)]">
+                  <FileSpreadsheet className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div>
-                  <span className="block text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <span className="font-display block text-sm font-semibold text-[var(--ink-primary)]">
                     CSV (.csv)
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-[var(--ink-secondary)]">
                     Mở bằng Excel / Google Sheets không lỗi font tiếng Việt & Nhật (UTF-8 BOM).
                   </span>
                 </div>
@@ -180,18 +184,18 @@ export function ExportModal({
 
             {/* Tùy chọn kèm SRS cho JSON */}
             {format === 'json' && (
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#E2E8F0] bg-slate-50/70 p-3.5 dark:border-[#334155] dark:bg-slate-800/50">
+              <label className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 p-3.5">
                 <input
                   type="checkbox"
                   checked={includeSrs}
                   onChange={(event) => setIncludeSrs(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#4F46E5]"
+                  className="mt-0.5 h-4 w-4 rounded accent-[var(--accent)]"
                 />
                 <span className="space-y-0.5">
-                  <span className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  <span className="block text-sm font-medium text-[var(--ink-primary)]">
                     Kèm tiến độ học (SRS)
                   </span>
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">
+                  <span className="block text-xs text-[var(--ink-secondary)]">
                     {includeSrs
                       ? 'Xuất đầy đủ lịch ôn tập và trạng thái thuộc để sao lưu cá nhân.'
                       : 'Xuất dữ liệu từ vựng sạch (không kèm lịch sử học) để dễ gửi bạn bè nhập lại.'}
@@ -201,17 +205,17 @@ export function ExportModal({
             )}
 
             {format === 'csv' && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-green-200 bg-green-50/70 p-3 text-xs text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-200">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 rounded-[12px] border border-[var(--success-border)] bg-[var(--success-tint)] p-3 text-xs leading-relaxed text-[var(--success)]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>
                   Tệp CSV tự động thêm ký tự đánh dấu UTF-8 BOM ở đầu tệp theo đúng 10 cột chuẩn để hiển thị trọn vẹn tiếng Việt & tiếng Nhật trên Excel.
                 </span>
               </div>
             )}
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--ink-muted)]">
               Tên file tải về:{' '}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <code className="font-mono-num rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--ink-primary)]">
                 {filename}
               </code>
             </p>

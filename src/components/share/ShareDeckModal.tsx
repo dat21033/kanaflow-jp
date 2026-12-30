@@ -255,15 +255,15 @@ export function ShareDeckModal({
         {/* Trường hợp chưa cấu hình Firebase hoặc chưa đăng nhập */}
         {!canUseCloudShare ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/75 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-[#4F46E5] dark:bg-indigo-500/20 dark:text-indigo-300">
-                <Share2 className="h-5 w-5" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-[14px] border border-[var(--accent-border)] bg-[var(--accent-tint)] p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--bg-surface)]/80 text-[var(--accent)]">
+                <Share2 className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <div className="space-y-1">
-                <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <p className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                   Đăng nhập Google để tạo link chia sẻ bộ từ công khai lên Cloud
                 </p>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {!isFirebaseConfigured
                     ? 'Hệ thống hiện chưa cấu hình Firebase Cloud (.env.local). Bạn có thể vào trang Đăng nhập để xem hướng dẫn hoặc dùng tính năng Xuất JSON/CSV để gửi file ngoại tuyến.'
                     : 'Bạn bè chỉ cần mở link là xem trước được toàn bộ từ vựng và lưu một bản sao độc lập về kho của họ.'}
@@ -281,7 +281,7 @@ export function ShareDeckModal({
                   navigate('/login');
                 }}
               >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Đi tới trang Đăng nhập</span>
               </Button>
 
@@ -296,15 +296,15 @@ export function ShareDeckModal({
                     onOpenExport();
                   }}
                 >
-                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Xuất JSON / CSV ngoại tuyến</span>
                 </Button>
               )}
             </div>
 
             {!onOpenExport && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mẹo: Bạn vẫn có thể dùng nút <strong>Xuất file</strong> (JSON/CSV) để gửi bộ từ ngoại tuyến cho bạn bè.
+              <p className="text-xs text-[var(--ink-muted)]">
+                Mẹo: Bạn vẫn có thể dùng nút <strong className="text-[var(--ink-primary)]">Xuất file</strong> (JSON/CSV) để gửi bộ từ ngoại tuyến cho bạn bè.
               </p>
             )}
           </div>
@@ -314,27 +314,27 @@ export function ShareDeckModal({
             {!isOnline && (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs font-semibold text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                className="flex items-start gap-2.5 rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] p-3.5 text-xs font-medium text-[var(--warning)]"
               >
-                <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+                <WifiOff className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Cần kết nối Internet để quản lý link chia sẻ.</span>
               </div>
             )}
 
             {/* Tóm tắt bộ từ hiện tại */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-slate-50/80 px-4 py-3 dark:border-[#334155] dark:bg-slate-800/60">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <p className="font-display truncate text-sm font-semibold text-[var(--ink-primary)]">
                   {deck.title}
                 </p>
                 {deck.description && (
-                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-secondary)]">
                     {deck.description}
                   </p>
                 )}
               </div>
-              <Badge variant="primary">
-                <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+              <Badge variant="primary" className="font-mono-num">
+                <BookMarked className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                 {cards.length} thẻ
               </Badge>
             </div>
@@ -343,10 +343,10 @@ export function ShareDeckModal({
             {loadError && (
               <div
                 role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-red-200 bg-red-50/90 p-3.5 text-xs text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-tint)] p-3.5 text-xs text-[var(--danger)]"
               >
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>{loadError}</span>
                 </div>
                 <Button
@@ -362,8 +362,8 @@ export function ShareDeckModal({
 
             {/* Đang kiểm tra link đã tạo */}
             {isLoadingShare ? (
-              <div className="flex items-center justify-center gap-2.5 rounded-2xl border border-[#E2E8F0] py-8 text-sm font-semibold text-slate-500 dark:border-[#334155] dark:text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" aria-hidden="true" />
+              <div className="flex items-center justify-center gap-2.5 rounded-[12px] border border-[var(--border-hairline)] py-8 text-sm text-[var(--ink-secondary)]">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
                 <span>Đang kiểm tra link chia sẻ...</span>
               </div>
             ) : existingShare ? (
@@ -373,9 +373,9 @@ export function ShareDeckModal({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="share-deck-url-input"
-                      className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)]"
                     >
-                      <Link2 className="h-3.5 w-3.5 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+                      <Link2 className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
                       <span>Đường link công khai</span>
                     </label>
                     <Badge variant="success">Đang chia sẻ</Badge>
@@ -388,7 +388,7 @@ export function ShareDeckModal({
                       readOnly
                       value={shareUrl}
                       onFocus={(event) => event.currentTarget.select()}
-                      className="min-w-0 flex-1 rounded-xl border border-[#E2E8F0] bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-900/70 dark:text-slate-100"
+                      className="kf-input min-w-0 flex-1 px-3.5 py-2 font-mono text-xs"
                     />
                     <Button
                       variant={copied ? 'success' : 'primary'}
@@ -398,12 +398,12 @@ export function ShareDeckModal({
                     >
                       {copied ? (
                         <>
-                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                           <span>Đã sao chép</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-4 w-4" aria-hidden="true" />
+                          <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           <span>Sao chép link</span>
                         </>
                       )}
@@ -412,17 +412,17 @@ export function ShareDeckModal({
                 </div>
 
                 {/* Thông tin lần cập nhật gần nhất */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]">
+                  <span className="font-mono-num inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
                     <span>
-                      Cập nhật gần nhất:{' '}
-                      <strong className="text-[#0F172A] dark:text-[#F8FAFC]">
+                      Cập nhật:{' '}
+                      <strong className="font-medium text-[var(--ink-primary)]">
                         {formatShareTimestamp(existingShare.updatedAt)}
                       </strong>
                     </span>
                   </span>
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="font-mono-num text-[var(--ink-muted)]">
                     Bản công khai: {existingShare.cardCount} thẻ
                   </span>
                 </div>
@@ -430,9 +430,9 @@ export function ShareDeckModal({
                 {!validation.valid && validation.reason && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                    className="flex items-start gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--warning)]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{validation.reason}</span>
                   </div>
                 )}
@@ -440,9 +440,9 @@ export function ShareDeckModal({
                 {actionError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                    className="flex items-start gap-2 rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{actionError}</span>
                   </div>
                 )}
@@ -458,7 +458,7 @@ export function ShareDeckModal({
                       navigate(`/share/${existingShare.id}`);
                     }}
                   >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>Mở trang xem trước</span>
                   </Button>
 
@@ -475,18 +475,18 @@ export function ShareDeckModal({
                       </>
                     ) : (
                       <>
-                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                        <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         <span>Cập nhật bản chia sẻ</span>
                       </>
                     )}
                   </Button>
                 </div>
 
-                {/* Thu hồi link (xác nhận ngay trong modal, không dùng window.confirm) */}
-                <div className="border-t border-[#E2E8F0] pt-3.5 dark:border-[#334155]">
+                {/* Thu hồi link */}
+                <div className="border-t border-[var(--border-hairline)] pt-3.5">
                   {confirmRevoke ? (
-                    <div className="space-y-3 rounded-2xl border border-red-200 bg-red-50/80 p-3.5 dark:border-red-500/30 dark:bg-red-500/10">
-                      <p className="text-xs font-semibold leading-relaxed text-red-800 dark:text-red-200">
+                    <div className="space-y-3 rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-tint)] p-3.5">
+                      <p className="text-xs leading-relaxed text-[var(--danger)]">
                         Bạn chắc chắn muốn thu hồi link này? Người có link sẽ không còn xem được bản chia sẻ nữa (bộ từ gốc của bạn không bị ảnh hưởng).
                       </p>
                       <div className="flex flex-wrap justify-end gap-2">
@@ -511,7 +511,7 @@ export function ShareDeckModal({
                             </>
                           ) : (
                             <>
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                               <span>Xác nhận thu hồi</span>
                             </>
                           )}
@@ -523,9 +523,9 @@ export function ShareDeckModal({
                       type="button"
                       disabled={!isOnline || isBusy}
                       onClick={() => setConfirmRevoke(true)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#EF4444] transition-colors hover:bg-red-50 disabled:pointer-events-none disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/15"
+                      className="kf-focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger-tint)] disabled:pointer-events-none disabled:opacity-45"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                       <span>Thu hồi link chia sẻ</span>
                     </button>
                   )}
@@ -534,8 +534,8 @@ export function ShareDeckModal({
             ) : (
               /* CHƯA CÓ LINK CHIA SẺ */
               <div className="space-y-4">
-                <div className="flex items-start gap-2.5 rounded-2xl border border-green-200 bg-green-50/80 p-3.5 text-xs leading-relaxed text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-200">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="flex items-start gap-2.5 rounded-[12px] border border-[var(--success-border)] bg-[var(--success-tint)] p-3.5 text-xs leading-relaxed text-[var(--success)]">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>
                     Tiến độ học SRS, chuỗi Streak và ghi chú tài khoản cá nhân sẽ không được chia sẻ. Chỉ nội dung từ vựng thuần của bộ từ được công khai qua link.
                   </span>
@@ -544,9 +544,9 @@ export function ShareDeckModal({
                 {!validation.valid && validation.reason && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                    className="flex items-start gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--warning)]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{validation.reason}</span>
                   </div>
                 )}
@@ -554,9 +554,9 @@ export function ShareDeckModal({
                 {actionError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                    className="flex items-start gap-2 rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-tint)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{actionError}</span>
                   </div>
                 )}
@@ -575,7 +575,7 @@ export function ShareDeckModal({
                     </>
                   ) : (
                     <>
-                      <Share2 className="h-4 w-4" aria-hidden="true" />
+                      <Share2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Tạo link chia sẻ</span>
                     </>
                   )}

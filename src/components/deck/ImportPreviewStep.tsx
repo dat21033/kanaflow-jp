@@ -29,8 +29,7 @@ export interface ImportPreviewStepProps {
   onResolveAll: (resolution: DuplicateResolution) => void;
 }
 
-const INPUT_CLASS =
-  'w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
+const INPUT_CLASS = 'kf-input px-3.5 py-2.5 text-sm';
 
 export function ImportPreviewStep({
   parsed,
@@ -56,18 +55,22 @@ export function ImportPreviewStep({
   return (
     <div className="space-y-5">
       {/* Tổng quan phân tích */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 dark:border-indigo-500/25 dark:bg-indigo-500/10">
-        <Badge variant="primary">
-          Định dạng {parsed.detectedFormat.toUpperCase()}
+      <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--accent-border)] bg-[var(--accent-tint)] px-4 py-3">
+        <Badge variant="primary" className="font-mono-num">
+          {parsed.detectedFormat.toUpperCase()}
         </Badge>
-        <Badge variant="success">{parsed.cards.length} thẻ hợp lệ</Badge>
+        <Badge variant="success" className="font-mono-num">
+          {parsed.cards.length} thẻ hợp lệ
+        </Badge>
         {duplicateCheck.duplicates.length > 0 && targetMode === 'existing' && (
-          <Badge variant="warning">
+          <Badge variant="warning" className="font-mono-num">
             {duplicateCheck.duplicates.length} thẻ trùng
           </Badge>
         )}
         {parsed.errors.length > 0 && (
-          <Badge variant="danger">{parsed.errors.length} dòng bị bỏ qua</Badge>
+          <Badge variant="danger" className="font-mono-num">
+            {parsed.errors.length} dòng bị bỏ qua
+          </Badge>
         )}
       </div>
 
@@ -75,9 +78,11 @@ export function ImportPreviewStep({
       {(parsed.errors.length > 0 ||
         parsed.warnings.length > 0 ||
         duplicateCheck.skippedInternalDuplicates > 0) && (
-        <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-          <p className="font-bold">Lưu ý khi phân tích dữ liệu:</p>
-          <ul className="list-disc space-y-0.5 pl-4">
+        <div className="space-y-1.5 rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] p-3.5 text-xs text-[var(--ink-primary)]">
+          <p className="font-semibold text-[var(--warning)]">
+            Lưu ý khi phân tích dữ liệu:
+          </p>
+          <ul className="list-disc space-y-0.5 pl-4 text-[var(--ink-secondary)]">
             {duplicateCheck.skippedInternalDuplicates > 0 && (
               <li>
                 Đã tự động gộp bỏ {duplicateCheck.skippedInternalDuplicates} từ bị lặp ngay trong danh sách vừa nhập.
@@ -98,7 +103,7 @@ export function ImportPreviewStep({
 
       {/* Chọn đích đến */}
       <div className="space-y-3">
-        <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+        <p className="font-display text-sm font-semibold text-[var(--ink-primary)]">
           Chọn nơi lưu từ vựng
         </p>
 
@@ -107,15 +112,15 @@ export function ImportPreviewStep({
             type="button"
             onClick={() => onChangeTargetMode('new')}
             className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all',
+              'kf-focus-ring flex cursor-pointer items-center gap-3 rounded-[12px] border px-4 py-3 text-left transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.985]',
               targetMode === 'new'
-                ? 'border-[#4F46E5] bg-indigo-50/80 text-[#4F46E5] dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-200'
-                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300',
+                ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
             )}
           >
-            <FolderPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <FolderPlus className="h-4.5 w-4.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <span className="block text-sm font-bold">Tạo bộ từ mới</span>
+              <span className="block text-sm font-semibold">Tạo bộ từ mới</span>
               <span className="block text-xs opacity-80">
                 Lưu thành một bộ từ riêng biệt
               </span>
@@ -127,15 +132,15 @@ export function ImportPreviewStep({
             disabled={decks.length === 0}
             onClick={() => onChangeTargetMode('existing')}
             className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50',
+              'kf-focus-ring flex cursor-pointer items-center gap-3 rounded-[12px] border px-4 py-3 text-left transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45',
               targetMode === 'existing'
-                ? 'border-[#4F46E5] bg-indigo-50/80 text-[#4F46E5] dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-200'
-                : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 dark:border-[#334155] dark:bg-slate-800/60 dark:text-slate-300',
+                ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                : 'kf-hover-subtle border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
             )}
           >
-            <Layers className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <Layers className="h-4.5 w-4.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <span className="block text-sm font-bold">Thêm vào bộ có sẵn</span>
+              <span className="block text-sm font-semibold">Thêm vào bộ có sẵn</span>
               <span className="block text-xs opacity-80">
                 {decks.length > 0
                   ? 'Tự động phát hiện từ trùng'
@@ -146,13 +151,13 @@ export function ImportPreviewStep({
         </div>
 
         {targetMode === 'new' ? (
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E2E8F0] bg-slate-50/70 p-4 dark:border-[#334155] dark:bg-slate-800/50">
+          <div className="grid grid-cols-1 gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 p-4">
             <div className="space-y-1">
               <label
                 htmlFor="import-new-deck-title"
-                className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-xs font-medium text-[var(--ink-primary)]"
               >
-                Tên bộ từ mới <span className="text-[#EF4444]">*</span>
+                Tên bộ từ mới <span className="text-[var(--danger)]">*</span>
               </label>
               <input
                 id="import-new-deck-title"
@@ -167,7 +172,7 @@ export function ImportPreviewStep({
             <div className="space-y-1">
               <label
                 htmlFor="import-new-deck-desc"
-                className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                className="block text-xs font-medium text-[var(--ink-primary)]"
               >
                 Mô tả ngắn
               </label>
@@ -184,10 +189,10 @@ export function ImportPreviewStep({
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-slate-50/70 p-4 dark:border-[#334155] dark:bg-slate-800/50">
+          <div className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 p-4">
             <label
               htmlFor="import-existing-deck-select"
-              className="mb-1.5 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+              className="mb-1.5 block text-xs font-medium text-[var(--ink-primary)]"
             >
               Chọn bộ từ đích
             </label>
@@ -209,7 +214,7 @@ export function ImportPreviewStep({
 
       {/* Khung giải quyết xung đột trùng lặp */}
       {targetMode === 'existing' && isCheckingDuplicates && (
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[var(--ink-muted)]">
           Đang kiểm tra từ trùng trong bộ từ đích...
         </p>
       )}
@@ -217,18 +222,19 @@ export function ImportPreviewStep({
       {targetMode === 'existing' &&
         !isCheckingDuplicates &&
         duplicateCheck.duplicates.length > 0 && (
-          <div className="space-y-3 rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
+          <div className="space-y-3 rounded-[14px] border border-[var(--warning-border)] bg-[var(--warning-tint)] p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]"
+                  className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[var(--warning)]"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-sm font-extrabold text-amber-950 dark:text-amber-200">
+                  <h3 className="font-display text-sm font-semibold text-[var(--warning)]">
                     Phát hiện {duplicateCheck.duplicates.length} từ bị trùng
                   </h3>
-                  <p className="text-xs text-amber-800 dark:text-amber-300/90">
+                  <p className="text-xs text-[var(--ink-secondary)]">
                     Chọn Bỏ qua hoặc Ghi đè cập nhật nội dung (hệ thống luôn giữ nguyên tiến độ học SRS).
                   </p>
                 </div>
@@ -238,16 +244,16 @@ export function ImportPreviewStep({
                 <button
                   type="button"
                   onClick={() => onResolveAll('skip')}
-                  className="cursor-pointer rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-amber-500/40 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="kf-focus-ring cursor-pointer rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
                 >
                   Bỏ qua tất cả
                 </button>
                 <button
                   type="button"
                   onClick={() => onResolveAll('overwrite')}
-                  className="cursor-pointer rounded-xl border border-amber-500 bg-[#F59E0B] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-600"
+                  className="kf-focus-ring cursor-pointer rounded-[8px] bg-[var(--warning)] px-3 py-1.5 text-xs font-medium text-[#FBFBF8] transition-colors hover:bg-[var(--warning-hover)] dark:text-[#141413]"
                 >
-                  Ghi đè tất cả (giữ tiến độ học)
+                  Ghi đè tất cả (giữ tiến độ)
                 </button>
               </div>
             </div>
@@ -260,44 +266,45 @@ export function ImportPreviewStep({
                 return (
                   <div
                     key={`${match.existing.id}-${match.incomingIndex}`}
-                    className="flex flex-col gap-2 rounded-xl border border-amber-200/80 bg-white p-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/25 dark:bg-[#1E293B]"
+                    className="flex flex-col gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-jp text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        <span className="font-jp text-sm font-medium text-[var(--ink-primary)]">
                           {match.incoming.kanji || match.incoming.kana}
                         </span>
                         {match.incoming.kanji && (
-                          <span className="font-jp text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-jp text-xs text-[var(--ink-muted)]">
                             ({match.incoming.kana})
                           </span>
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="text-slate-500 line-through dark:text-slate-400">
+                        <span className="text-[var(--ink-muted)] line-through">
                           {match.existing.meaning}
                         </span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 shrink-0 text-amber-600"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--warning)]"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
-                        <span className="font-bold text-[#4F46E5] dark:text-indigo-300">
+                        <span className="font-semibold text-[var(--accent)]">
                           {match.incoming.meaning}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                    <div className="flex shrink-0 items-center gap-1 rounded-[9px] bg-[var(--bg-subtle)] p-0.5">
                       <button
                         type="button"
                         onClick={() =>
                           onChangeResolution(match.incomingIndex, 'skip')
                         }
                         className={cn(
-                          'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition-colors',
+                          'cursor-pointer rounded-[7px] px-2.5 py-1 text-xs font-medium transition-colors',
                           currentAction === 'skip'
-                            ? 'bg-white text-[#0F172A] shadow-xs dark:bg-slate-700 dark:text-white'
-                            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400',
+                            ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
+                            : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]',
                         )}
                       >
                         Bỏ qua
@@ -308,10 +315,10 @@ export function ImportPreviewStep({
                           onChangeResolution(match.incomingIndex, 'overwrite')
                         }
                         className={cn(
-                          'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition-colors',
+                          'cursor-pointer rounded-[7px] px-2.5 py-1 text-xs font-medium transition-colors',
                           currentAction === 'overwrite'
-                            ? 'bg-[#4F46E5] text-white shadow-xs'
-                            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400',
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                            : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]',
                         )}
                       >
                         Ghi đè
@@ -327,14 +334,17 @@ export function ImportPreviewStep({
       {/* Bảng xem trước danh sách thẻ */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Xem trước danh sách thẻ ({parsed.cards.length})
+          <h3 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+            Xem trước danh sách thẻ{' '}
+            <span className="font-mono-num font-normal text-[var(--ink-muted)]">
+              ({parsed.cards.length})
+            </span>
           </h3>
         </div>
 
-        <div className="max-h-60 overflow-auto rounded-2xl border border-[#E2E8F0] dark:border-[#334155]">
+        <div className="max-h-60 overflow-auto rounded-[12px] border border-[var(--border-hairline)]">
           <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:bg-slate-800 dark:text-slate-400">
+            <thead className="sticky top-0 bg-[var(--bg-subtle)] text-[11px] font-medium tracking-wider text-[var(--ink-muted)] uppercase">
               <tr>
                 <th className="px-3 py-2.5">#</th>
                 <th className="px-3 py-2.5">Từ vựng</th>
@@ -342,7 +352,7 @@ export function ImportPreviewStep({
                 <th className="px-3 py-2.5 text-right">Trạng thái</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] bg-white dark:divide-[#334155] dark:bg-[#1E293B]">
+            <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {parsed.cards.map((card, index) => {
                 const dupMatch =
                   targetMode === 'existing'
@@ -353,20 +363,20 @@ export function ImportPreviewStep({
                 return (
                   <tr
                     key={`${card.kana}-${index}`}
-                    className={cn(action === 'skip' && 'opacity-50')}
+                    className={cn(action === 'skip' && 'opacity-45')}
                   >
-                    <td className="px-3 py-2 font-semibold text-slate-400 tabular-nums">
+                    <td className="font-mono-num px-3 py-2 text-[var(--ink-muted)]">
                       {index + 1}
                     </td>
                     <td className="px-3 py-2">
                       <FuriganaText
                         text={card.furigana || card.kanji || card.kana}
                         showFurigana
-                        className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                        rtClassName="text-[0.58em] text-indigo-600 dark:text-indigo-300"
+                        className="text-sm font-medium text-[var(--ink-primary)]"
+                        rtClassName="text-[0.56em] text-[var(--accent)]"
                       />
                     </td>
-                    <td className="px-3 py-2 font-medium text-slate-700 dark:text-slate-200">
+                    <td className="px-3 py-2 text-[var(--ink-secondary)]">
                       {card.meaning}
                     </td>
                     <td className="px-3 py-2 text-right">

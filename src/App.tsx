@@ -45,13 +45,13 @@ function RouteLoadingFallback() {
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 py-12 text-slate-500 dark:text-slate-400"
+      className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 py-12 text-[var(--ink-secondary)]"
     >
       <Loader2
-        className="h-7 w-7 animate-spin text-[#4F46E5] dark:text-indigo-400"
+        className="h-6 w-6 animate-spin text-[var(--accent)]"
         aria-hidden="true"
       />
-      <span className="text-sm font-semibold">Đang tải trang...</span>
+      <span className="text-sm font-medium">Đang tải trang...</span>
     </div>
   );
 }

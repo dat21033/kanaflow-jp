@@ -59,42 +59,43 @@ export function MigrationModal() {
     >
       <div className="space-y-4">
         {/* Tóm tắt dữ liệu cục bộ */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-slate-50 p-4 dark:border-[#334155] dark:bg-slate-800/60">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <BookOpen className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" aria-hidden="true" />
+        <div className="grid grid-cols-2 divide-x divide-[var(--border-hairline)] overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
+          <div className="p-4">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+              <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
               <span>Bộ từ trên máy</span>
             </div>
-            <p className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--ink-primary)]">
               {pendingMigration?.deckCount ?? 0} bộ
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-slate-50 p-4 dark:border-[#334155] dark:bg-slate-800/60">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <Layers className="h-4 w-4 text-[#22C55E]" aria-hidden="true" />
+          <div className="p-4">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+              <Layers className="h-3.5 w-3.5 text-[var(--success)]" strokeWidth={1.75} aria-hidden="true" />
               <span>Tổng số thẻ</span>
             </div>
-            <p className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+            <p className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--ink-primary)]">
               {pendingMigration?.cardCount ?? 0} thẻ
             </p>
           </div>
         </div>
 
         {/* Chi tiết cơ chế gộp an toàn */}
-        <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4 text-sm text-slate-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-slate-200">
+        <div className="rounded-[12px] border border-[var(--accent-border)] bg-[var(--accent-tint)] p-4 text-sm text-[var(--ink-secondary)]">
           <div className="flex items-start gap-2.5">
             <ShieldCheck
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#4F46E5] dark:text-indigo-300"
+              className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[var(--accent)]"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
             <div className="space-y-1.5 text-xs leading-relaxed sm:text-sm">
-              <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+              <p className="font-semibold text-[var(--ink-primary)]">
                 Gộp an toàn vào tài khoản {user?.email ?? user?.displayName ?? 'Google của bạn'}:
               </p>
-              <ul className="list-disc space-y-1 pl-4 text-slate-600 dark:text-slate-300">
+              <ul className="list-disc space-y-1 pl-4">
                 <li>
-                  Giữ nguyên toàn bộ tiến độ <strong>SRS</strong>, cài đặt và chuỗi <strong>Streak</strong>.
+                  Giữ nguyên toàn bộ tiến độ <strong className="text-[var(--ink-primary)]">SRS</strong>, cài đặt và chuỗi <strong className="text-[var(--ink-primary)]">Streak</strong>.
                 </li>
                 <li>
                   Nếu bộ từ hoặc thẻ đã tồn tại trên Cloud, hệ thống tự động chống trùng và bảo toàn tiến độ trên Cloud.

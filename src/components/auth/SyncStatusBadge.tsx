@@ -29,14 +29,14 @@ const STATUS_META: Record<SyncStatus, StatusMeta> = {
     shortLabel: 'Cục bộ',
     icon: HardDrive,
     containerClass:
-      'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+      'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)]',
   },
   syncing: {
     label: 'Đang đồng bộ...',
     shortLabel: 'Đồng bộ...',
     icon: RefreshCw,
     containerClass:
-      'border-indigo-200 bg-indigo-50 text-[#4F46E5] dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
+      'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent)]',
     iconClass: 'animate-spin',
   },
   synced: {
@@ -44,21 +44,21 @@ const STATUS_META: Record<SyncStatus, StatusMeta> = {
     shortLabel: 'Đã đồng bộ',
     icon: Cloud,
     containerClass:
-      'border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/15 dark:text-green-300',
+      'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success)]',
   },
   offline: {
     label: 'Ngoại tuyến — lưu tạm',
     shortLabel: 'Ngoại tuyến',
     icon: CloudOff,
     containerClass:
-      'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+      'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning)]',
   },
   error: {
     label: 'Lỗi đồng bộ',
     shortLabel: 'Lỗi',
     icon: AlertTriangle,
     containerClass:
-      'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
+      'border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger)]',
   },
 };
 
@@ -78,13 +78,14 @@ export function SyncStatusBadge({
       role="status"
       title={meta.label}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap transition-colors',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-none whitespace-nowrap transition-colors',
         meta.containerClass,
         className,
       )}
     >
       <Icon
         className={cn('h-3.5 w-3.5 shrink-0', meta.iconClass)}
+        strokeWidth={1.75}
         aria-hidden="true"
       />
       {compactOnMobile ? (

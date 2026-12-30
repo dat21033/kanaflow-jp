@@ -56,13 +56,13 @@ export function ConfirmDialog({
         <div
           className={
             variant === 'danger'
-              ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-[#EF4444] dark:bg-red-500/15 dark:text-red-400'
-              : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400'
+              ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--danger-tint)] text-[var(--danger)]'
+              : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent-tint)] text-[var(--accent)]'
           }
         >
-          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+          <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
           {description}
         </p>
       </div>

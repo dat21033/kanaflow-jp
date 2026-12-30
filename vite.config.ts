@@ -23,8 +23,8 @@ export default defineConfig({
         description:
           'Ứng dụng học từ vựng tiếng Nhật thông minh với Flashcard 3D, SRS SM-2, luyện gõ Kana và đồng bộ Cloud Offline.',
         lang: 'vi',
-        theme_color: '#4F46E5',
-        background_color: '#F8FAFC',
+        theme_color: '#2F5D50',
+        background_color: '#FBFBF8',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',

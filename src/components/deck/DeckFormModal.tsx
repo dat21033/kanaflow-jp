@@ -97,9 +97,9 @@ export function DeckFormModal({
         <div className="space-y-1.5">
           <label
             htmlFor="deck-title-input"
-            className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+            className="block text-sm font-medium text-[var(--ink-primary)]"
           >
-            Tên bộ từ <span className="text-[#EF4444]">*</span>
+            Tên bộ từ <span className="text-[var(--danger)]">*</span>
           </label>
           <input
             id="deck-title-input"
@@ -111,14 +111,14 @@ export function DeckFormModal({
             }}
             placeholder="Ví dụ: Minna no Nihongo — Bài 2"
             autoFocus
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+            className="kf-input px-3.5 py-2.5 text-sm"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="deck-description-input"
-            className="block text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+            className="block text-sm font-medium text-[var(--ink-primary)]"
           >
             Mô tả ngắn
           </label>
@@ -128,14 +128,14 @@ export function DeckFormModal({
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Chủ đề, cấp độ JLPT hoặc ghi chú chung cho bộ từ..."
-            className="w-full resize-none rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none dark:border-[#334155] dark:bg-slate-800 dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+            className="kf-input resize-none px-3.5 py-2.5 text-sm"
           />
         </div>
 
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#EF4444] dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+            className="rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-tint)] px-3.5 py-2 text-xs font-medium text-[var(--danger)]"
           >
             {error}
           </p>

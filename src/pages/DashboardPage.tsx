@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BarChart3,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -12,7 +11,6 @@ import {
   Pencil,
   Play,
   Plus,
-  Sparkles,
   Target,
   Trash2,
 } from 'lucide-react';
@@ -225,223 +223,242 @@ export function DashboardPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="space-y-6"
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-8"
     >
-      {/* Thanh thống kê Streak & Mục tiêu ngày */}
-      <section
-        aria-label="Thống kê học tập hôm nay"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-      >
-        <Card padding="sm" className="flex items-center gap-4">
-          <div
-            className={cn(
-              'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors',
-              studiedToday
-                ? 'bg-amber-100 text-[#F59E0B] dark:bg-amber-500/15'
-                : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500',
-            )}
-          >
-            <Flame
-              className={cn('h-6 w-6', studiedToday && 'fill-current')}
-              aria-hidden="true"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                Chuỗi Streak
-              </p>
-              {studiedToday && (
-                <Badge variant="warning" className="py-0.5 text-[11px]">
-                  Hôm nay đã học
-                </Badge>
-              )}
-            </div>
-            <div className="mt-0.5 flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                {currentStreak} ngày
-              </span>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                · Kỷ lục: {longestStreak} ngày
-              </span>
-            </div>
-          </div>
-        </Card>
+      {/* Tầng 1: Hôm nay & Nhịp tiến độ — Bố cục bất đối xứng kiểu Things 3 / Craft */}
+      <section aria-label="Tổng quan hôm nay">
+        <Card padding="none" className="overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px]">
+            {/* Cột trái: Tiêu điểm Ôn tập hôm nay (Single-CTA) */}
+            <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-[var(--ink-muted)]">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'h-2 w-2 rounded-full',
+                        totalDueCount > 0
+                          ? 'bg-[var(--accent)]'
+                          : 'bg-[var(--success)]',
+                      )}
+                    />
+                    <span>Hôm nay</span>
+                  </span>
+                  <span aria-hidden="true" className="opacity-40">
+                    /
+                  </span>
+                  <span className="font-mono-num">
+                    {decks.length} bộ từ · {totalCardsCount} thẻ
+                  </span>
+                </div>
 
-        <Card padding="sm" className="flex items-center gap-4">
-          <div
-            className={cn(
-              'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors',
-              goalReached
-                ? 'bg-emerald-100 text-[#22C55E] dark:bg-emerald-500/15'
-                : 'bg-indigo-100 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400',
-            )}
-          >
-            {goalReached ? (
-              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-            ) : (
-              <Target className="h-6 w-6" aria-hidden="true" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                Mục tiêu ngày
-              </p>
-              <div className="flex items-center gap-1.5">
-                {goalReached && (
-                  <Badge variant="success" className="py-0.5 text-[11px]">
-                    Đạt mục tiêu!
-                  </Badge>
-                )}
-                <span
-                  className={cn(
-                    'text-sm font-extrabold tabular-nums',
-                    goalReached
-                      ? 'text-[#22C55E]'
-                      : 'text-[#4F46E5] dark:text-indigo-400',
+                <h1 className="font-display text-2xl font-semibold leading-[1.2] text-[var(--ink-primary)] sm:text-[28px]">
+                  {totalDueCount > 0 ? (
+                    <>
+                      Bạn có{' '}
+                      <span className="font-mono-num text-[var(--accent)]">
+                        {totalDueCount}
+                      </span>{' '}
+                      từ đến hạn ôn tập
+                    </>
+                  ) : (
+                    'Không còn từ nào đến hạn hôm nay'
                   )}
-                >
-                  {todayTotal} / {dailyGoal} từ
-                </span>
+                </h1>
+
+                <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
+                  {totalDueCount > 0
+                    ? 'Ôn tập đúng điểm rơi quên lãng giúp ghi nhớ bền vững hơn mà không tốn nhiều sức. Bắt đầu phiên SRS tổng hợp ngay.'
+                    : firstDeckWithNew
+                      ? `Tất cả lịch ôn đều đã gọn gàng. Bạn có thể học tiếp cụm từ mới trong bộ "${firstDeckWithNew.title}".`
+                      : 'Lịch ôn tập đang rất thong thả. Hãy thêm bộ từ mới hoặc luyện tập lại bất cứ lúc nào.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {totalDueCount > 0 ? (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() => navigate('/study/all?mode=srs')}
+                    className="w-full sm:w-auto"
+                  >
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                    <span>Ôn tập ngay</span>
+                    <span className="font-mono-num ml-0.5 rounded-md bg-white/15 px-1.5 py-0.5 text-xs dark:bg-black/15">
+                      {totalDueCount}
+                    </span>
+                  </Button>
+                ) : firstDeckWithNew ? (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() =>
+                      navigate(`/study/${firstDeckWithNew.id}?mode=guided`)
+                    }
+                    className="w-full sm:w-auto"
+                  >
+                    <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Học bài mới ngay</span>
+                  </Button>
+                ) : firstStudyableDeck ? (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() =>
+                      navigate(`/study/${firstStudyableDeck.id}?mode=flashcard`)
+                    }
+                    className="w-full sm:w-auto"
+                  >
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                    <span>Luyện Flashcard</span>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() => setImportModalOpen(true)}
+                    className="w-full sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    <span>Nhập bộ từ đầu tiên</span>
+                  </Button>
+                )}
               </div>
             </div>
-            <div
-              className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
-              role="progressbar"
-              aria-valuenow={todayTotal}
-              aria-valuemin={0}
-              aria-valuemax={dailyGoal}
-              aria-label="Tiến độ mục tiêu ngày"
-            >
-              <div
-                className={cn(
-                  'h-full rounded-full transition-all duration-300',
-                  goalReached
-                    ? 'bg-[#22C55E]'
-                    : 'bg-[#4F46E5] dark:bg-indigo-400',
-                )}
-                style={{ width: `${dailyProgressPercent}%` }}
-              />
+
+            {/* Cột phải: Mục tiêu ngày & Streak tích hợp tinh tế bằng hairline */}
+            <div className="flex flex-col justify-between divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 lg:border-t-0 lg:border-l">
+              {/* Mục tiêu ngày */}
+              <div className="space-y-3 p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-[var(--ink-secondary)]">
+                    {goalReached ? (
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 text-[var(--success)]"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Target
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>Mục tiêu ngày</span>
+                  </span>
+
+                  <span
+                    className={cn(
+                      'font-mono-num text-sm font-semibold',
+                      goalReached
+                        ? 'text-[var(--success)]'
+                        : 'text-[var(--ink-primary)]',
+                    )}
+                  >
+                    {todayTotal}
+                    <span className="font-normal text-[var(--ink-muted)]">
+                      {' '}
+                      / {dailyGoal}
+                    </span>
+                  </span>
+                </div>
+
+                <div
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]"
+                  role="progressbar"
+                  aria-valuenow={todayTotal}
+                  aria-valuemin={0}
+                  aria-valuemax={dailyGoal}
+                  aria-label="Tiến độ mục tiêu ngày"
+                >
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                      goalReached ? 'bg-[var(--success)]' : 'bg-[var(--accent)]',
+                    )}
+                    style={{ width: `${dailyProgressPercent}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                  <span className="font-mono-num">
+                    Ôn {todayReviewed} · Mới {todayLearned}
+                  </span>
+                  {goalReached && (
+                    <span className="font-medium text-[var(--success)]">
+                      Đạt mục tiêu
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Chuỗi Streak */}
+              <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={cn(
+                      'flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors',
+                      studiedToday
+                        ? 'bg-[var(--warning-tint)] text-[var(--warning)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--ink-muted)] border border-[var(--border-hairline)]',
+                    )}
+                  >
+                    <Flame
+                      className={cn('h-5 w-5', studiedToday && 'fill-current')}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-[var(--ink-secondary)]">
+                      Chuỗi Streak
+                    </p>
+                    <p className="font-display text-lg font-semibold leading-tight text-[var(--ink-primary)]">
+                      <span className="font-mono-num">{currentStreak}</span> ngày
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  {studiedToday && (
+                    <span className="inline-block rounded-full bg-[var(--warning-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--warning)]">
+                      Đã học
+                    </span>
+                  )}
+                  <p className="font-mono-num mt-1 text-[11px] text-[var(--ink-muted)]">
+                    Kỷ lục {longestStreak}
+                  </p>
+                </div>
+              </div>
             </div>
-            <p className="mt-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Ôn tập: {todayReviewed} · Học mới: {todayLearned}
-            </p>
           </div>
         </Card>
       </section>
 
-      {/* Thẻ kêu gọi hành động: Ôn tập đến hạn hôm nay */}
-      <section aria-label="Ôn tập đến hạn hôm nay">
-        <div className="relative overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-[#4F46E5] to-indigo-700 p-6 text-white shadow-md sm:p-7 dark:border-indigo-500/30 dark:from-indigo-600 dark:to-indigo-900">
-          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-xs">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {totalDueCount > 0
-                    ? `${totalDueCount} từ đến hạn ôn`
-                    : 'Không có từ quá hạn'}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-indigo-100">
-                  {decks.length} bộ từ · {totalCardsCount} thẻ
-                </span>
-              </div>
-
-              <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                {totalDueCount > 0
-                  ? `Bạn có ${totalDueCount} từ đến hạn ôn tập hôm nay`
-                  : 'Tuyệt vời! Đã hoàn thành hết từ đến hạn'}
-              </h1>
-
-              <p className="max-w-xl text-sm text-indigo-100">
-                {totalDueCount > 0
-                  ? 'Ôn đúng điểm rơi quên lãng giúp ghi nhớ sâu gấp nhiều lần. Bắt đầu phiên SRS tổng hợp ngay nhé!'
-                  : firstDeckWithNew
-                    ? `Không còn từ nào quá hạn. Bạn có thể học cụm từ mới tiếp theo trong bộ "${firstDeckWithNew.title}"!`
-                    : 'Tất cả thẻ đều đã đúng lịch ôn. Hãy nhập thêm bộ từ mới hoặc luyện phản xạ nhanh bất kỳ lúc nào.'}
-              </p>
-            </div>
-
-            <div className="shrink-0">
-              {totalDueCount > 0 ? (
-                <Button
-                  variant="amber"
-                  size="lg"
-                  onClick={() => navigate('/study/all?mode=srs')}
-                  className="w-full sm:w-auto"
-                >
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  <span>Ôn tập ngay ({totalDueCount})</span>
-                </Button>
-              ) : firstDeckWithNew ? (
-                <Button
-                  variant="amber"
-                  size="lg"
-                  onClick={() =>
-                    navigate(`/study/${firstDeckWithNew.id}?mode=guided`)
-                  }
-                  className="w-full sm:w-auto"
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Học bài mới ngay</span>
-                </Button>
-              ) : firstStudyableDeck ? (
-                <Button
-                  variant="amber"
-                  size="lg"
-                  onClick={() =>
-                    navigate(`/study/${firstStudyableDeck.id}?mode=flashcard`)
-                  }
-                  className="w-full sm:w-auto"
-                >
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  <span>Luyện Flashcard</span>
-                </Button>
-              ) : (
-                <Button
-                  variant="amber"
-                  size="lg"
-                  onClick={() => setImportModalOpen(true)}
-                  className="w-full sm:w-auto"
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Nhập từ vựng ngay</span>
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Biểu đồ hoạt động 7 ngày gần nhất */}
+      {/* Tầng 2: Biểu đồ hoạt động 7 ngày — Nhỏ gọn, thanh thoáng */}
       <section aria-label="Hoạt động 7 ngày gần nhất">
         <Card padding="sm" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
-                <BarChart3 className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Hoạt động 7 ngày gần nhất
-                </h2>
-              </div>
-            </div>
-            <Badge variant={weeklyTotal > 0 ? 'primary' : 'neutral'}>
-              {weeklyTotal} lượt trong 7 ngày
-            </Badge>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+              Nhịp học 7 ngày qua
+            </h2>
+            <span className="font-mono-num text-xs font-medium text-[var(--ink-secondary)]">
+              {weeklyTotal} lượt ôn & học
+            </span>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 pt-1">
+          <div className="grid grid-cols-7 gap-2 sm:gap-3">
             {recentDays.map((day) => {
               const heightPercent =
                 day.count > 0
-                  ? Math.max(16, Math.round((day.count / maxDayCount) * 100))
-                  : 6;
+                  ? Math.max(18, Math.round((day.count / maxDayCount) * 100))
+                  : 8;
 
               return (
                 <div
@@ -449,30 +466,30 @@ export function DashboardPage() {
                   className="flex flex-col items-center gap-1.5"
                   title={`${day.dateKey}: ${day.count} lượt học`}
                 >
-                  <span className="text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
+                  <span className="font-mono-num text-[11px] text-[var(--ink-muted)]">
                     {day.count > 0 ? day.count : '·'}
                   </span>
-                  <div className="flex h-20 w-full max-w-[36px] items-end justify-center rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80">
+                  <div className="flex h-16 w-full max-w-[34px] items-end justify-center rounded-[10px] bg-[var(--bg-subtle)] p-1">
                     <div
                       className={cn(
-                        'w-full rounded-lg transition-all duration-300',
+                        'w-full rounded-[6px] transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                         day.count === 0
-                          ? 'bg-slate-200 dark:bg-slate-700'
+                          ? 'bg-[var(--border-hairline)]'
                           : day.isToday
                             ? day.count >= dailyGoal
-                              ? 'bg-[#22C55E]'
-                              : 'bg-[#4F46E5] dark:bg-indigo-400'
-                            : 'bg-indigo-300 dark:bg-indigo-500/70',
+                              ? 'bg-[var(--success)]'
+                              : 'bg-[var(--accent)]'
+                            : 'bg-[var(--accent)]/45',
                       )}
                       style={{ height: `${heightPercent}%` }}
                     />
                   </div>
                   <span
                     className={cn(
-                      'text-[11px] font-bold',
+                      'text-[11px] font-medium',
                       day.isToday
-                        ? 'text-[#4F46E5] dark:text-indigo-300'
-                        : 'text-slate-500 dark:text-slate-400',
+                        ? 'font-semibold text-[var(--accent)]'
+                        : 'text-[var(--ink-muted)]',
                     )}
                   >
                     {day.isToday ? 'Nay' : day.shortLabel}
@@ -484,15 +501,15 @@ export function DashboardPage() {
         </Card>
       </section>
 
-      {/* Danh sách bộ từ vựng */}
+      {/* Tầng 3: Danh sách bộ từ vựng */}
       <section aria-label="Danh sách bộ từ vựng" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#0F172A] sm:text-xl dark:text-[#F8FAFC]">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-0.5">
+            <h2 className="font-display text-lg font-semibold text-[var(--ink-primary)] sm:text-xl">
               Bộ từ vựng của bạn
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Chọn một bộ từ để học theo lộ trình, ôn SRS hoặc nhập thêm từ Gemini
+            <p className="text-sm text-[var(--ink-secondary)]">
+              Chọn bộ từ để học theo lộ trình, ôn SRS hoặc nhập thêm từ Gemini
             </p>
           </div>
 
@@ -502,7 +519,7 @@ export function DashboardPage() {
               size="sm"
               onClick={handleOpenCreateDeck}
             >
-              <FolderPlus className="h-4 w-4" aria-hidden="true" />
+              <FolderPlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Tạo bộ trống</span>
             </Button>
 
@@ -511,7 +528,7 @@ export function DashboardPage() {
               size="sm"
               onClick={() => setImportModalOpen(true)}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span>Nhập từ vựng</span>
             </Button>
           </div>
@@ -520,24 +537,24 @@ export function DashboardPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[0, 1].map((skeleton) => (
-              <Card
+              <div
                 key={skeleton}
-                className="h-48 animate-pulse bg-slate-100/80 dark:bg-slate-800/60"
+                className="h-44 animate-pulse rounded-2xl bg-[var(--bg-subtle)]"
               />
             ))}
           </div>
         ) : decks.length === 0 ? (
-          <Card padding="lg" className="space-y-4 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
-              <BookOpen className="h-7 w-7" aria-hidden="true" />
+          <Card padding="lg" className="space-y-5 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--accent-tint)] text-[var(--accent)]">
+              <BookOpen className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <div className="space-y-1.5">
+              <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                 Chưa có bộ từ vựng nào
               </h3>
-              <p className="mx-auto max-w-md text-sm text-slate-500 dark:text-slate-400">
-                Bắt đầu ngay bằng cách dán danh sách JSON/CSV từ Gemini hoặc tạo
-                một bộ từ trống để tự thêm thẻ.
+              <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
+                Bắt đầu bằng cách dán danh sách JSON/CSV từ Gemini hoặc tạo một
+                bộ từ trống để tự thêm thẻ.
               </p>
             </div>
             <div className="flex flex-col justify-center gap-2.5 pt-1 sm:flex-row">
@@ -546,7 +563,7 @@ export function DashboardPage() {
                 size="md"
                 onClick={() => setImportModalOpen(true)}
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
+                <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                 <span>Nhập từ vựng từ Gemini / File</span>
               </Button>
               <Button
@@ -554,7 +571,7 @@ export function DashboardPage() {
                 size="md"
                 onClick={handleOpenCreateDeck}
               >
-                <FolderPlus className="h-4 w-4" aria-hidden="true" />
+                <FolderPlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Tạo bộ trống</span>
               </Button>
               {storageMode === 'cloud' && (
@@ -564,9 +581,9 @@ export function DashboardPage() {
                   disabled={isSeedingSample}
                   onClick={() => void handleLoadSampleDeck()}
                 >
-                  <Sparkles className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+                  <BookOpen className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
                   <span>
-                    {isSeedingSample ? 'Đang nạp...' : 'Nạp bộ 10 từ mẫu N5'}
+                    {isSeedingSample ? 'Đang nạp...' : 'Nạp 10 từ mẫu N5'}
                   </span>
                 </Button>
               )}
@@ -599,82 +616,90 @@ export function DashboardPage() {
                       navigate(`/decks/${deck.id}`);
                     }
                   }}
-                  className="flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                  className="group kf-focus-ring flex flex-col justify-between gap-5"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-400">
-                          <BookOpen className="h-5 w-5" aria-hidden="true" />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="neutral">{cardCount} từ</Badge>
-                          {dueCount > 0 && (
-                            <Badge variant="warning">
-                              <Clock className="h-3 w-3" aria-hidden="true" />
-                              {dueCount} đến hạn
-                            </Badge>
-                          )}
-                          {newCount > 0 && (
-                            <Badge variant="primary">{newCount} từ mới</Badge>
-                          )}
-                        </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <h3 className="font-display truncate text-base font-semibold text-[var(--ink-primary)] sm:text-[17px]">
+                          {deck.title}
+                        </h3>
+                        <p className="line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                          {deck.description || 'Chưa có mô tả cho bộ từ này.'}
+                        </p>
                       </div>
 
-                      {/* Cụm nút thao tác nhanh */}
-                      <div className="flex shrink-0 items-center gap-1">
+                      {/* Cụm nút thao tác phụ tinh giản, hiện rõ khi hover/focus */}
+                      <div className="kf-hover-deck-actions flex shrink-0 items-center gap-0.5">
                         <button
                           type="button"
                           onClick={(event) => handleOpenEditDeck(event, deck)}
                           aria-label={`Đổi tên hoặc sửa mô tả bộ ${deck.title}`}
                           title="Đổi tên / Sửa mô tả"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#4F46E5] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                          className="kf-focus-ring kf-hover-subtle flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
                         >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(event) => handleOpenExportDeck(event, deck)}
                           aria-label={`Xuất file bộ ${deck.title}`}
                           title="Xuất file JSON / CSV"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#22C55E] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-green-400"
+                          className="kf-focus-ring kf-hover-subtle flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
                         >
-                          <Download className="h-4 w-4" aria-hidden="true" />
+                          <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(event) => handleOpenDeleteDeck(event, deck)}
                           aria-label={`Xóa bộ ${deck.title}`}
                           title="Xóa bộ từ"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-[#EF4444] dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                          className="kf-focus-ring flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ink-muted)] transition-colors hover:bg-[var(--danger-tint)] hover:text-[var(--danger)]"
                         >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
-                    <div>
-                      <h3 className="text-base font-bold text-[#0F172A] sm:text-lg dark:text-[#F8FAFC]">
-                        {deck.title}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">
-                        {deck.description || 'Chưa có mô tả cho bộ từ này.'}
-                      </p>
+                    {/* Nhãn trạng thái dịu nhẹ */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="neutral" className="font-mono-num">
+                        {cardCount} từ
+                      </Badge>
+                      {dueCount > 0 && (
+                        <Badge variant="warning" className="font-mono-num">
+                          <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                          {dueCount} đến hạn
+                        </Badge>
+                      )}
+                      {newCount > 0 && (
+                        <Badge variant="primary" className="font-mono-num">
+                          {newCount} mới
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
-                  <div className="space-y-2 border-t border-[#E2E8F0] pt-4 dark:border-[#334155]">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-slate-600 dark:text-slate-400">
-                        Đã thuộc ({masteredCount}/{cardCount})
+                  {/* Thanh tiến độ mảnh sát đáy */}
+                  <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[var(--ink-muted)]">
+                        Đã thuộc{' '}
+                        <span className="font-mono-num text-[var(--ink-secondary)]">
+                          {masteredCount}/{cardCount}
+                        </span>
                       </span>
-                      <span className="flex items-center gap-1 text-[#22C55E]">
-                        {masteredPercent}% Đã thuộc
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="font-mono-num inline-flex items-center gap-0.5 font-medium text-[var(--success)]">
+                        {masteredPercent}%
+                        <ChevronRight
+                          className="h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--ink-primary)]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
                       </span>
                     </div>
                     <div
-                      className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                      className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
                       role="progressbar"
                       aria-valuenow={masteredPercent}
                       aria-valuemin={0}
@@ -682,7 +707,7 @@ export function DashboardPage() {
                       aria-label={`Tiến độ thuộc bộ ${deck.title}`}
                     >
                       <div
-                        className="h-full rounded-full bg-[#22C55E] transition-all duration-300"
+                        className="h-full rounded-full bg-[var(--success)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                         style={{ width: `${masteredPercent}%` }}
                       />
                     </div>

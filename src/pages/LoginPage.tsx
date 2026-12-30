@@ -10,11 +10,11 @@ import {
   LogOut,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   WifiOff,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SyncStatusBadge } from '../components/auth/SyncStatusBadge';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
@@ -43,11 +43,7 @@ const BENEFITS = [
 
 function GoogleColorIcon() {
   return (
-    <svg
-      className="h-5 w-5 shrink-0"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
@@ -92,14 +88,14 @@ export function LoginPage() {
   ).toUpperCase();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
       {/* Thanh trên gọn gàng */}
-      <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 md:px-6">
+      <header className="mx-auto flex h-15 w-full max-w-5xl items-center justify-between px-4 md:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC]"
+          className="kf-focus-ring kf-hover-subtle inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Về Trang chủ</span>
         </Link>
 
@@ -109,24 +105,24 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-10">
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-6"
         >
           {/* Logo & Tiêu đề */}
           <div className="space-y-3 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4F46E5] text-white shadow-md">
-              <Sparkles className="h-7 w-7" aria-hidden="true" />
+            <div className="flex justify-center">
+              <BrandLogo size="lg" showWordmark={false} />
             </div>
-            <div className="space-y-1">
-              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Kana<span className="text-[#4F46E5] dark:text-indigo-400">Flow</span>
+            <div className="space-y-1.5">
+              <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
+                Kana<span className="font-medium text-[var(--accent)]">Flow</span>
               </h1>
-              <p className="text-sm text-slate-500 sm:text-base dark:text-slate-400">
-                Đăng nhập Google để đồng bộ kho từ vựng tiếng Nhật của bạn lên Cloud
+              <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)] sm:text-[15px]">
+                Đăng nhập Google để đồng bộ kho từ vựng tiếng Nhật của bạn an toàn trên mọi thiết bị
               </p>
             </div>
           </div>
@@ -134,8 +130,8 @@ export function LoginPage() {
           {/* Nội dung chính */}
           {loading ? (
             <Card className="flex flex-col items-center justify-center gap-3 py-12">
-              <Loader2 className="h-7 w-7 animate-spin text-[#4F46E5] dark:text-indigo-400" />
-              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
+              <p className="text-sm text-[var(--ink-secondary)]">
                 Đang kiểm tra phiên đăng nhập...
               </p>
             </Card>
@@ -148,19 +144,19 @@ export function LoginPage() {
                     alt={user.displayName ?? 'Ảnh đại diện tài khoản'}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarError(true)}
-                    className="h-16 w-16 rounded-full border-2 border-indigo-200 object-cover dark:border-indigo-500/40"
+                    className="h-16 w-16 rounded-full border border-[var(--border-strong)] object-cover"
                   />
                 ) : (
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#4F46E5] text-xl font-extrabold text-white">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent)] text-xl font-semibold text-[var(--accent-ink)]">
                     {userInitial}
                   </span>
                 )}
-                <div className="space-y-1">
-                  <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                <div className="space-y-0.5">
+                  <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                     {user.displayName || 'Người học KanaFlow'}
                   </p>
                   {user.email && (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-[var(--ink-muted)]">
                       {user.email}
                     </p>
                   )}
@@ -176,7 +172,7 @@ export function LoginPage() {
                   onClick={() => navigate('/')}
                 >
                   <span>Vào học ngay</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
                 <Button
                   variant="secondary"
@@ -184,28 +180,31 @@ export function LoginPage() {
                   fullWidth
                   onClick={() => void signOut()}
                 >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Đăng xuất</span>
                 </Button>
               </div>
             </Card>
           ) : (
-            <Card className="space-y-5">
-              {/* 3 lợi ích khi đăng nhập */}
-              <ul className="space-y-3" aria-label="Lợi ích khi đăng nhập Google">
+            <Card className="space-y-6">
+              {/* 3 lợi ích phân tách bằng hairline tinh tế */}
+              <ul
+                className="divide-y divide-[var(--border-subtle)]"
+                aria-label="Lợi ích khi đăng nhập Google"
+              >
                 {BENEFITS.map(({ icon: Icon, title, description }) => (
                   <li
                     key={title}
-                    className="flex items-start gap-3 rounded-2xl border border-[#E2E8F0] bg-slate-50/75 p-3.5 dark:border-[#334155] dark:bg-slate-800/50"
+                    className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] dark:bg-indigo-500/15 dark:text-indigo-300">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent-tint)] text-[var(--accent)]">
+                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                      <p className="text-sm font-semibold text-[var(--ink-primary)]">
                         {title}
                       </p>
-                      <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
                         {description}
                       </p>
                     </div>
@@ -217,30 +216,33 @@ export function LoginPage() {
               {!isFirebaseConfigured && (
                 <div
                   role="status"
-                  className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs leading-relaxed text-amber-900 sm:text-sm dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                  className="rounded-[12px] border border-[var(--warning-border)] bg-[var(--warning-tint)] p-4 text-xs leading-relaxed text-[var(--ink-primary)] sm:text-sm"
                 >
                   <div className="flex items-start gap-2.5">
                     <Info
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]"
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <div className="space-y-1.5">
-                      <p className="font-bold">
+                      <p className="font-semibold text-[var(--warning)]">
                         Chưa thiết lập cấu hình Firebase (.env.local)
                       </p>
-                      <p>
+                      <p className="text-[var(--ink-secondary)]">
                         Ứng dụng đang hoạt động đầy đủ ở{' '}
-                        <strong>Chế độ Khách (Lưu cục bộ)</strong>. Để bật đăng
-                        nhập Google và đồng bộ Cloud, hãy sao chép tệp{' '}
-                        <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs font-bold dark:bg-amber-500/20">
+                        <strong className="text-[var(--ink-primary)]">
+                          Chế độ Khách (Lưu cục bộ)
+                        </strong>
+                        . Để bật đăng nhập Google và đồng bộ Cloud, hãy sao chép tệp{' '}
+                        <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
                           .env.example
                         </code>{' '}
                         thành{' '}
-                        <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs font-bold dark:bg-amber-500/20">
+                        <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
                           .env.local
                         </code>
                         , điền 6 khóa{' '}
-                        <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs font-bold dark:bg-amber-500/20">
+                        <code className="font-mono-num rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
                           VITE_FIREBASE_*
                         </code>{' '}
                         rồi khởi động lại máy chủ dev.
@@ -254,25 +256,29 @@ export function LoginPage() {
               {authError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700 sm:text-sm dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                  className="flex items-start gap-2.5 rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-tint)] p-3.5 text-xs font-medium text-[var(--danger)] sm:text-sm"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   <span>{authError}</span>
                 </div>
               )}
 
               {/* Nút hành động */}
-              <div className="space-y-3 pt-1">
+              <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
                 <button
                   type="button"
                   disabled={!isFirebaseConfigured || isSigningIn}
                   onClick={() => void handleGoogleSignIn()}
-                  className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border border-[#E2E8F0] border-b-4 border-b-slate-300 bg-white px-5 py-3.5 text-sm font-extrabold text-[#0F172A] shadow-xs transition-all duration-100 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] active:mb-[3px] active:translate-y-[3px] active:border-b disabled:pointer-events-none disabled:opacity-50 sm:text-base dark:border-[#334155] dark:border-b-slate-950 dark:bg-slate-800 dark:text-[#F8FAFC] dark:hover:bg-slate-700/80"
+                  className="kf-focus-ring kf-hover-subtle flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-semibold text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(44,42,38,0.05)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45 sm:text-[15px] dark:bg-[var(--bg-elevated)]"
                 >
                   {isSigningIn ? (
                     <>
                       <Loader2
-                        className="h-5 w-5 animate-spin text-[#4F46E5] dark:text-indigo-400"
+                        className="h-5 w-5 animate-spin text-[var(--accent)]"
                         aria-hidden="true"
                       />
                       <span>Đang mở đăng nhập Google...</span>
@@ -286,11 +292,11 @@ export function LoginPage() {
                 </button>
 
                 <div className="relative flex items-center py-0.5">
-                  <div className="flex-1 border-t border-[#E2E8F0] dark:border-[#334155]" />
-                  <span className="px-3 text-xs font-semibold text-slate-400 dark:text-slate-500">
+                  <div className="flex-1 border-t border-[var(--border-hairline)]" />
+                  <span className="px-3 text-xs text-[var(--ink-muted)]">
                     hoặc
                   </span>
-                  <div className="flex-1 border-t border-[#E2E8F0] dark:border-[#334155]" />
+                  <div className="flex-1 border-t border-[var(--border-hairline)]" />
                 </div>
 
                 <Button
@@ -298,9 +304,9 @@ export function LoginPage() {
                   size="md"
                   fullWidth
                   onClick={() => navigate('/')}
-                  className="border border-dashed border-[#E2E8F0] dark:border-[#334155]"
+                  className="border border-dashed border-[var(--border-strong)]"
                 >
-                  <Cloud className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                  <Cloud className="h-4 w-4 text-[var(--ink-muted)]" strokeWidth={1.75} aria-hidden="true" />
                   <span>Tiếp tục ở chế độ Khách (Lưu trên máy này)</span>
                 </Button>
               </div>

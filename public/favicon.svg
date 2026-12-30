@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="kf-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366F1" />
-      <stop offset="55%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#3730A3" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#kf-bg)" />
+  <!-- Soft stationery card / tea-leaf silhouette -->
   <path
-    d="M19 22H45M32 15V46M21 33C26 33 38 30 43 24M23 45C30 43 37 39 43 33"
-    stroke="#FFFFFF"
-    stroke-width="4.8"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M12 18C12 13.5817 15.5817 10 20 10H46C50.4183 10 54 13.5817 54 18V38C54 46.8366 46.8366 54 38 54H18C14.6863 54 12 51.3137 12 48V18Z"
+    fill="#2F5D50"
   />
-  <circle cx="47.5" cy="46.5" r="3.5" fill="#F59E0B" />
+  <!-- Subtle folded paper corner vein -->
+  <path
+    d="M42 10H46C50.4183 10 54 13.5817 54 18V22L42 10Z"
+    fill="#3D7364"
+  />
+  <!-- Minimalist Hiragana 'あ' character -->
+  <text
+    x="32"
+    y="41.5"
+    text-anchor="middle"
+    fill="#FBFBF8"
+    font-family="'Noto Sans JP', 'Hiragino Sans', sans-serif"
+    font-size="28"
+    font-weight="500"
+  >あ</text>
 </svg>

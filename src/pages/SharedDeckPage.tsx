@@ -130,19 +130,19 @@ export function SharedDeckPage() {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Đang tải bộ từ được chia sẻ">
         <Card className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
-            <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
             <span>Đang tải bộ từ được chia sẻ...</span>
           </div>
-          <div className="h-8 w-2/3 animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-700/70" />
-          <div className="h-4 w-full max-w-md animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-700/60" />
-          <div className="h-12 w-full max-w-xs animate-pulse rounded-2xl bg-slate-200/80 dark:bg-slate-700/70" />
+          <div className="h-8 w-2/3 animate-pulse rounded-[10px] bg-[var(--bg-subtle)]" />
+          <div className="h-4 w-full max-w-md animate-pulse rounded-lg bg-[var(--bg-subtle)]" />
+          <div className="h-11 w-full max-w-xs animate-pulse rounded-[12px] bg-[var(--bg-subtle)]" />
         </Card>
         <div className="space-y-3">
           {[1, 2, 3].map((idx) => (
-            <Card
+            <div
               key={idx}
-              className="h-24 animate-pulse bg-slate-100/80 dark:bg-slate-800/60"
+              className="h-24 animate-pulse rounded-2xl bg-[var(--bg-subtle)]"
             />
           ))}
         </div>
@@ -153,25 +153,26 @@ export function SharedDeckPage() {
   if (pageState.status === 'not-found') {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         <Card padding="lg" className="space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-            <Share2 className="h-7 w-7" aria-hidden="true" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--bg-subtle)] text-[var(--ink-muted)]">
+            <Share2 className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h1 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
               Không tìm thấy bộ từ được chia sẻ
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-500 dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
               Đường link này không tồn tại hoặc đã được người tạo thu hồi chia sẻ.
             </p>
           </div>
           <div className="pt-1">
             <Button variant="primary" size="md" onClick={() => navigate('/')}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Về Trang chủ</span>
             </Button>
           </div>
@@ -183,23 +184,24 @@ export function SharedDeckPage() {
   if (pageState.status === 'error') {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-6"
       >
         <Card padding="lg" className="space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-[#F59E0B] dark:bg-amber-500/15">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--warning-tint)] text-[var(--warning)]">
             {pageState.isConfigError ? (
-              <CloudOff className="h-7 w-7" aria-hidden="true" />
+              <CloudOff className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <WifiOff className="h-7 w-7" aria-hidden="true" />
+              <WifiOff className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             )}
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+            <h1 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
               Không thể mở bộ từ chia sẻ
             </h1>
-            <p className="mx-auto max-w-md text-sm text-slate-600 dark:text-slate-400">
+            <p className="mx-auto max-w-md text-sm text-[var(--ink-secondary)]">
               {pageState.message}
             </p>
           </div>
@@ -209,11 +211,11 @@ export function SharedDeckPage() {
               size="md"
               onClick={() => void fetchSharedDeck()}
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Thử lại</span>
             </Button>
             <Button variant="secondary" size="md" onClick={() => navigate('/')}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Về Trang chủ</span>
             </Button>
           </div>
@@ -229,18 +231,18 @@ export function SharedDeckPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="space-y-6"
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-7"
     >
       <div>
         <Link
           to="/"
           onClick={cancel}
-          className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-[#0F172A] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-[#F8FAFC]"
+          className="kf-focus-ring kf-hover-subtle inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Về Trang chủ KanaFlow</span>
         </Link>
       </div>
@@ -249,45 +251,45 @@ export function SharedDeckPage() {
       <Card className="space-y-5">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="primary">
-                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Bộ từ được chia sẻ
+                <Share2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                Bộ từ chia sẻ
               </Badge>
-              <Badge variant="neutral">
-                <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-                {sharedDeck.cards.length} từ vựng
+              <Badge variant="neutral" className="font-mono-num">
+                <BookMarked className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                {sharedDeck.cards.length} từ
               </Badge>
               {isOwner && (
                 <Badge variant="success">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Sparkles className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                   Bạn là người tạo link này
                 </Badge>
               )}
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl dark:text-[#F8FAFC]">
+            <h1 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-[28px]">
               {sharedDeck.title}
             </h1>
 
             {sharedDeck.description && (
-              <p className="max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
                 {sharedDeck.description}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-[var(--ink-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <User className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>
                   Chia sẻ bởi{' '}
-                  <strong className="text-[#0F172A] dark:text-slate-200">
+                  <strong className="font-medium text-[var(--ink-primary)]">
                     {sharedDeck.ownerName}
                   </strong>
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <span className="font-mono-num inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Cập nhật: {formatShareTimestamp(sharedDeck.updatedAt)}</span>
               </span>
             </div>
@@ -303,19 +305,19 @@ export function SharedDeckPage() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4.5 w-4.5 animate-spin" aria-hidden="true" />
                   <span>Đang lưu bộ từ...</span>
                 </>
               ) : (
                 <>
-                  <BookmarkPlus className="h-5 w-5" aria-hidden="true" />
+                  <BookmarkPlus className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Lưu về kho từ của tôi</span>
                 </>
               )}
             </Button>
 
             {storageMode === 'local' && (
-              <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-center text-xs text-[var(--ink-muted)]">
                 Đang lưu tạm trên thiết bị này (đăng nhập để đồng bộ Cloud)
               </p>
             )}
@@ -326,10 +328,13 @@ export function SharedDeckPage() {
       {/* Danh sách xem trước từ vựng */}
       <section aria-label="Xem trước danh sách từ vựng" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-            Xem trước từ vựng ({visibleCards.length}/{sharedDeck.cards.length})
+          <h2 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+            Xem trước từ vựng{' '}
+            <span className="font-mono-num text-sm font-normal text-[var(--ink-muted)]">
+              ({visibleCards.length}/{sharedDeck.cards.length})
+            </span>
           </h2>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-[var(--ink-muted)]">
             Khi lưu về, mọi thẻ sẽ bắt đầu ở trạng thái Mới
           </span>
         </div>
@@ -337,9 +342,9 @@ export function SharedDeckPage() {
         {notice && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+            className="flex items-center gap-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2 text-xs font-medium text-[var(--warning)]"
           >
-            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Info className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{notice}</span>
           </div>
         )}
@@ -361,8 +366,8 @@ export function SharedDeckPage() {
                     <FuriganaText
                       text={displayWord}
                       showFurigana
-                      className="text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC]"
-                      rtClassName="text-[0.55em] font-medium text-indigo-600/90 dark:text-indigo-300"
+                      className="text-xl font-medium text-[var(--ink-primary)]"
+                      rtClassName="text-[0.52em] font-normal text-[var(--accent)]"
                     />
 
                     <AudioButton
@@ -377,9 +382,9 @@ export function SharedDeckPage() {
                     />
 
                     {card.hanViet && (
-                      <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:bg-amber-500/15 dark:text-amber-300">
+                      <Badge variant="warning" className="tracking-wider uppercase">
                         {card.hanViet}
-                      </span>
+                      </Badge>
                     )}
                   </div>
 
@@ -389,27 +394,27 @@ export function SharedDeckPage() {
                 </div>
 
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  <p className="text-base font-bold text-[#4F46E5] dark:text-indigo-300">
+                  <p className="text-[15px] font-semibold text-[var(--accent)]">
                     {card.meaning}
                   </p>
                   {card.romaji && (
-                    <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                    <span className="font-mono-num text-xs text-[var(--ink-muted)]">
                       {card.romaji}
                     </span>
                   )}
                 </div>
 
                 {card.exampleJp && (
-                  <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/70">
+                  <div className="rounded-[10px] border-l-2 border-[var(--accent)]/35 bg-[var(--bg-subtle)]/75 py-2.5 pr-3.5 pl-3.5 text-sm">
                     <FuriganaText
                       text={card.exampleJp}
                       showFurigana
                       as="p"
-                      className="font-medium text-[#0F172A] dark:text-slate-100"
-                      rtClassName="text-[0.62em] font-normal text-slate-500 dark:text-slate-400"
+                      className="font-normal text-[var(--ink-primary)]"
+                      rtClassName="text-[0.58em] font-normal text-[var(--ink-muted)]"
                     />
                     {card.exampleVi && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                         {card.exampleVi}
                       </p>
                     )}
@@ -417,7 +422,7 @@ export function SharedDeckPage() {
                 )}
 
                 {card.note && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--ink-muted)]">
                     Ghi chú: {card.note}
                   </p>
                 )}
