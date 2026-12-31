@@ -56,7 +56,7 @@ export function convertTypingInput(
   if (targetScript === 'katakana') {
     return toKatakana(value, { IMEMode: true });
   }
-  return toHiragana(value, { IMEMode: true });
+  return toHiragana(value, { IMEMode: true, convertLongVowelMark: false });
 }
 
 /**
@@ -96,8 +96,23 @@ export function normalizeJapaneseAnswer(
 }
 
 /**
+ * Quy đồng Katakana về Hiragana (giữ nguyên dấu trường âm `ー` và ký tự không phải Kana)
+ * để chấm điểm chính xác các từ trộn Katakana + Hiragana (VD: `コンピューターしつ` ↔ `こんぴゅーたーしつ`).
+ */
+function toCanonicalKana(value: string): string {
+  if (!value) {
+    return '';
+  }
+  return toHiragana(value, {
+    convertLongVowelMark: false,
+    passRomaji: true,
+  });
+}
+
+/**
  * Chấm điểm linh hoạt bài gõ tiếng Nhật:
- * Chấp nhận đúng khi khớp `card.kana`, `card.kanji` (nếu có) hoặc `stripFurigana(card.furigana)`.
+ * Chấp nhận đúng khi khớp `card.kana`, `card.kanji` (nếu có) hoặc `stripFurigana(card.furigana)`
+ * (không phân biệt Hiragana/Katakana để hỗ trợ từ ghép trộn bảng chữ cái).
  */
 export function evaluateTypingAnswer(
   rawInput: string,
@@ -113,12 +128,22 @@ export function evaluateTypingAnswer(
     ? normalizeJapaneseAnswer(stripFurigana(card.furigana), targetScript)
     : '';
 
+  const canonicalInput = toCanonicalKana(normalizedInput);
+  const canonicalExpectedKana = toCanonicalKana(expectedKana);
+  const canonicalExpectedKanji = expectedKanji
+    ? toCanonicalKana(expectedKanji)
+    : '';
+  const canonicalExpectedStrippedFurigana = expectedStrippedFurigana
+    ? toCanonicalKana(expectedStrippedFurigana)
+    : '';
+
   const isCorrect =
-    normalizedInput.length > 0 &&
-    (normalizedInput === expectedKana ||
-      (expectedKanji.length > 0 && normalizedInput === expectedKanji) ||
-      (expectedStrippedFurigana.length > 0 &&
-        normalizedInput === expectedStrippedFurigana));
+    canonicalInput.length > 0 &&
+    (canonicalInput === canonicalExpectedKana ||
+      (canonicalExpectedKanji.length > 0 &&
+        canonicalInput === canonicalExpectedKanji) ||
+      (canonicalExpectedStrippedFurigana.length > 0 &&
+        canonicalInput === canonicalExpectedStrippedFurigana));
 
   return {
     isCorrect,
